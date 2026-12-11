@@ -331,33 +331,33 @@ full_calc_rows = [
     ("CHEMICALS & SLUDGE", "Caustic soda (NaOH 100% pure)", round(naoh_pure_kgd, 4), "kg/day"),
     ("CHEMICALS & SLUDGE", "50% liquid caustic dosing rate", round(naoh_50pct_lhr, 4), "L/hr"),
     ("CHEMICALS & SLUDGE", "PAC powder dose for phosphate removal", round(pac_powder_kgd, 4), "kg/day"),
-    ("CHEMICALS & SLUDGE", "PAC dosing rate @ 10% batch solution", round(pac_10pct_lhr, 4), "L/hr"),
-    ("CHEMICALS & SLUDGE", "Daily WAS pumping volume", round(daily_was_vol, 4), "cu.m/day"),
-Use code with caution.
-("CHEMICALS & SLUDGE", "Aerobic sludge digester volume (option 1)", round(asd_opt1_vol, 4), "cu.m"),
-("CHEMICALS & SLUDGE", "Aerobic sludge digester volume (option 2)", round(asd_opt2_vol, 4), "cu.m"),
-("CHEMICALS & SLUDGE", "Dewatered wet sludge cake (22% DS)", round(wet_sludge_cake, 4), "kg/day"),
-("DISINFECTION & DEFOAMER", "Target chlorine (Cl2) dose", round(target_cl2_dose, 2), "mg/L"),
-("DISINFECTION & DEFOAMER", "Pure chlorine (Cl2) required", round(pure_cl2_kgd, 4), "kg Cl2/day"),
-("DISINFECTION & DEFOAMER", "12% liquid NaOCl dosing rate", round(naocl_12pct_lhr, 4), "L/hr"),
-("DISINFECTION & DEFOAMER", "Chlorine contact/clean water tank (30 mins)", round(cct_vol, 4), "cu.m"),
-("DISINFECTION & DEFOAMER", "Target defoamer dose", round(target_defoamer_dose, 2), f"mg/L ({defoamer_note})"),
-("DISINFECTION & DEFOAMER", "Neat defoamer required", round(neat_defoamer_kgd, 4), "kg/day"),
-("DISINFECTION & DEFOAMER", "Neat liquid defoamer rate", round(neat_defoamer_lhr, 4), "L/hr"),
-("DISINFECTION & DEFOAMER", "Defoamer Dosing Pump @ 10% Batch Solution", round(defoamer_10pct_lhr, 4), "L/hr"),
+    ("CHEMICALS & SLUDGE", "Aerobic sludge digester volume (option 1)", round(asd_opt1_vol, 4), "cu.m"),
+    ("CHEMICALS & SLUDGE", "Aerobic sludge digester volume (option 2)", round(asd_opt2_vol, 4), "cu.m"),
+    ("CHEMICALS & SLUDGE", "Dewatered wet sludge cake (22% DS)", round(wet_sludge_cake, 4), "kg/day"),
+    ("DISINFECTION & DEFOAMER", "Target chlorine (Cl2) dose", round(target_cl2_dose, 2), "mg/L"),
+    ("DISINFECTION & DEFOAMER", "Pure chlorine (Cl2) required", round(pure_cl2_kgd, 4), "kg Cl2/day"),
+    ("DISINFECTION & DEFOAMER", "12% liquid NaOCl dosing rate", round(naocl_12pct_lhr, 4), "L/hr"),
+    ("DISINFECTION & DEFOAMER", "Chlorine contact/clean water tank (30 mins)", round(cct_vol, 4), "cu.m"),
+    ("DISINFECTION & DEFOAMER", "Target defoamer dose", round(target_defoamer_dose, 2), f"mg/L ({defoamer_note})"),
+    ("DISINFECTION & DEFOAMER", "Neat defoamer required", round(neat_defoamer_kgd, 4), "kg/day"),
+    ("DISINFECTION & DEFOAMER", "Neat liquid defoamer rate", round(neat_defoamer_lhr, 4), "L/hr"),
+    ("DISINFECTION & DEFOAMER", "Defoamer Dosing Pump @ 10% Batch Solution", round(defoamer_10pct_lhr, 4), "L/hr"),
 ]
 df_full_calc = pd.DataFrame(full_calc_rows, columns=["Section", "Parameter", "Calculated Value", "Unit / Status"])
+
 with st.expander("View Full Step-by-Step Calculation Sheet (All Sections & Intermediate Values)", expanded=False):
-st.dataframe(df_full_calc, use_container_width=True, hide_index=True)
+    st.dataframe(df_full_calc, use_container_width=True, hide_index=True)
+
 buffer = io.BytesIO()
 with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
-df_res_left.to_excel(writer, sheet_name="Executive_Results", index=False, startrow=0, startcol=0)
-df_res_right.to_excel(writer, sheet_name="Executive_Results", index=False, startrow=0, startcol=4)
-df_civil.to_excel(writer, sheet_name="Civil_Dimensions", index=False)
-df_full_calc.to_excel(writer, sheet_name="Full_StepByStep_Calc", index=False)
+    df_res_left.to_excel(writer, sheet_name="Executive_Results", index=False, startrow=0, startcol=0)
+    df_res_right.to_excel(writer, sheet_name="Executive_Results", index=False, startrow=0, startcol=4)
+    df_civil.to_excel(writer, sheet_name="Civil_Dimensions", index=False)
+    df_full_calc.to_excel(writer, sheet_name="Full_StepByStep_Calc", index=False)
+
 st.download_button(
-label="Download Complete MBR STP Calculation Workbook (.xlsx)",
-data=buffer.getvalue(),
-file_name=f"MBR_STP_Complete_Design_{int(inflow)}CMD.xlsx",
-mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-)
+    label="Download Complete MBR STP Calculation Workbook (.xlsx)",
+    data=buffer.getvalue(),
+    file_name=f"MBR_STP_Complete_Design_{int(inflow)}CMD.xlsx",
+    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+))
