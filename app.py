@@ -44,7 +44,7 @@ recycled_do = st.sidebar.number_input("Recycled DO Concentration (mg/L)", value=
 tgt_bod = eff_bod * 0.20          # e.g., 30 -> 6 mg/L
 tgt_cod = eff_cod * 0.50          # e.g., 80 -> 40 mg/L
 tgt_nh3 = eff_nh3 * 0.50          # e.g., 4 -> 2 mg/L
-tgt_no3 = 10.0 if for_reuse == "Yes" else 11.0
+tgt_no3 = 8.0 if for_reuse == "Yes" else 11.0
 tgt_po4 = eff_po4 * 0.50          # e.g., 4 -> 2 mg/L
 tgt_tss = eff_tss * 0.10          # e.g., 100 -> 10 mg/L
 tgt_og  = eff_og * 0.60           # e.g., 5 -> 3 mg/L
