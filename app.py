@@ -194,15 +194,9 @@ neat_defoamer_kgd = (inflow * target_defoamer_dose) / 1000.0
 neat_defoamer_lhr = neat_defoamer_kgd / 24.0
 defoamer_10pct_lhr = (neat_defoamer_kgd / 0.10) / 24.0
 defoamer_note = "Silicone-Free / Polyalkylene Glycol (PAG) or Fatty-Alcohol Defoamer Only"
-
-==============================================================================
-
-
-DISPLAY: TOP EXECUTIVE RESULTS DASHBOARD (MATCHING EXCEL "RESULTS" BLOCK)
-
-
-==============================================================================
-
+# ==============================================================================
+# DISPLAY: TOP EXECUTIVE RESULTS DASHBOARD (MATCHING EXCEL "RESULTS" BLOCK)
+# ==============================================================================
 st.subheader("RESULTS — Executive Summary")
 m1, m2, m3, m4 = st.columns(4)
 m1.metric("MLR/RAS Recycle ratio", f"{design_r:.1f}", f"{exp_eff_no3:.2f} mg/L NO3 ({no3_check})")
@@ -250,15 +244,9 @@ results_right = [
 ]
 df_res_right = pd.DataFrame(results_right, columns=["Parameter", "Value", "Unit"])
 st.dataframe(df_res_right, use_container_width=True, hide_index=True)
-
-==============================================================================
-
-
-CIVIL TANK DIMENSIONS TABLE (EXACT EXCEL L:W RATIO BLOCK)
-
-
-==============================================================================
-
+# ==============================================================================
+# CIVIL TANK DIMENSIONS TABLE (EXACT EXCEL L:W RATIO BLOCK)
+# ==============================================================================
 st.subheader("Tank Dimensions (Civil Sizing)")
 tank_specs = [
 ("Equalization tank (EQT)", eqt_vol, 1, 3.5, 1.5, 0.5),
@@ -287,15 +275,9 @@ df_civil = pd.DataFrame(civil_rows, columns=[
 "Freeboard, m", "Total wall height, m", "Provided volume, cu.m"
 ])
 st.dataframe(df_civil, use_container_width=True, hide_index=True)
-
-==============================================================================
-
-
-FULL STEP-BY-STEP CALCULATION SHEET (SECTIONS 1 TO 4 + ALL INTERMEDIATE STEPS)
-
-
-==============================================================================
-
+# ==============================================================================
+# FULL STEP-BY-STEP CALCULATION SHEET (SECTIONS 1 TO 4 + ALL INTERMEDIATE STEPS)
+# ==============================================================================
 full_calc_rows = [
 ("1.1 INFLUENT", "Average inflow", round(q_avg, 4), "cu.m/hr"),
 ("1.1 INFLUENT", "Peak inflow", round(q_peak, 4), "cu.m/hr"),
@@ -372,15 +354,9 @@ full_calc_rows = [
 df_full_calc = pd.DataFrame(full_calc_rows, columns=["Section", "Parameter", "Calculated Value", "Unit / Status"])
 with st.expander("View Full Step-by-Step Calculation Sheet (All Sections & Intermediate Values)", expanded=False):
 st.dataframe(df_full_calc, use_container_width=True, hide_index=True)
-
-==============================================================================
-
-
-1-CLICK MULTI-TAB EXCEL EXPORT
-
-
-==============================================================================
-
+# ==============================================================================
+# 1-CLICK MULTI-TAB EXCEL EXPORT
+# ==============================================================================
 buffer = io.BytesIO()
 with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
 df_res_left.to_excel(writer, sheet_name="Executive_Results", index=False, startrow=0, startcol=0)
