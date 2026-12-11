@@ -50,7 +50,14 @@ inf_mbas = st.sidebar.number_input("Influent Surfactants (mg/L)", value=30.0, st
 st.sidebar.header("3. Biological Design Criteria")
 temp_c = st.sidebar.number_input("Wastewater temperature (°C)", value=28.0, step=0.5)
 design_mlss = st.sidebar.number_input("Design aeration MLSS (MBR) (mg/L)", value=6500.0, step=250.0)
-
+design_mlss = st.sidebar.number_input("Design aeration MLSS (MBR) (mg/L)", value=6500.0, step=250.0)
+if inf_bod < 200.0 and (inf_bod / inf_nh3 if inf_nh3 > 0 else 0) < 3.5:
+    st.sidebar.warning("Low-BOD / High-N: Lower Design MLSS to 4,000–5,000 mg/L (Prevents SRT > 28d)")
+elif inf_bod > 500.0:
+    st.sidebar.info("High-BOD: Use 6,500–7,500 mg/L MLSS")
+else:
+    st.sidebar.success("Normal Strength: 6,000–6,500 mg/L MLSS Optimal")
+    
 st.sidebar.header("4. Others")
 eqt_hrt = st.sidebar.number_input("EQT Hydraulic retention time (hrs)", value=6.0, step=0.5)
 mbr_flux = st.sidebar.number_input("MBR design flux input (LMH)", value=19.0, step=1.0)
@@ -110,6 +117,8 @@ mbr_mlss_check = "Safe" if mbr_mlss <= 10000.0 else "Warning: > 10,000 mg/L"
 net_no3_denit = total_no3_prod - exp_eff_no3
 
 # 3.1 EXTERNAL CARBON DOSING
+total_srt_check = "Pass" if 10.0 <= total_system_srt <= 28.0 else ("Failed: Low SRT (<10d)" if total_system_srt < 10.0 else "High SRT (>28d): Lower Design MLSS")
+aer_srt_check = "Pass" if 8.0 <= aerobic_srt <= 28.0 else ("Failed: Low SRT (<8d)" if aerobic_srt < 8.0 else "High SRT (>28d): Lower Design MLSS")
 net_no3_mass_rem = (net_no3_denit * inflow) / 1000.0
 recycled_do_load = (q_return * 24.0 * recycled_do * 0.35) / 1000.0
 anoxic_bod_needed = (net_no3_mass_rem + recycled_do_load) * 4.5
