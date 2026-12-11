@@ -116,8 +116,6 @@ mbr_mlss_check = "Safe" if mbr_mlss <= 10000.0 else "Warning: > 10,000 mg/L"
 net_no3_denit = total_no3_prod - exp_eff_no3
 
 # 3.1 EXTERNAL CARBON DOSING
-total_srt_check = "Pass" if 10.0 <= total_system_srt <= 28.0 else ("Failed: Low SRT (<10d)" if total_system_srt < 10.0 else "High SRT (>28d): Lower Design MLSS")
-aer_srt_check = "Pass" if 8.0 <= aerobic_srt <= 28.0 else ("Failed: Low SRT (<8d)" if aerobic_srt < 8.0 else "High SRT (>28d): Lower Design MLSS")
 net_no3_mass_rem = (net_no3_denit * inflow) / 1000.0
 recycled_do_load = (q_return * 24.0 * recycled_do * 0.35) / 1000.0
 anoxic_bod_needed = (net_no3_mass_rem + recycled_do_load) * 4.5
@@ -166,6 +164,10 @@ total_biomass_kg = ((gov_anoxic_vol + gov_aerobic_vol) * (design_mlss / 1000.0))
 aerobic_biomass_kg = (gov_aerobic_vol * (design_mlss / 1000.0)) + (mbr_vol * (mbr_mlss / 1000.0))
 total_system_srt = total_biomass_kg / total_was_kgd
 aerobic_srt = aerobic_biomass_kg / total_was_kgd
+total_system_srt = total_biomass_kg / total_was_kgd
+aerobic_srt = aerobic_biomass_kg / total_was_kgd
+total_srt_check = "Pass" if 10.0 <= total_system_srt <= 28.0 else ("Failed: Low SRT (<10d)" if total_system_srt < 10.0 else "High SRT (>28d): Lower Design MLSS")
+aer_srt_check = "Pass" if 8.0 <= aerobic_srt <= 28.0 else ("Failed: Low SRT (<8d)" if aerobic_srt < 8.0 else "High SRT (>28d): Lower Design MLSS")
 total_srt_check = "Pass" if total_system_srt >= 10.0 else "Failed"
 aer_srt_check = "Pass" if aerobic_srt >= 8.0 else "Failed"
 
