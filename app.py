@@ -98,7 +98,7 @@ bio_tss_kgd = bio_vss_kgd / vol_frac
 
 snr = 0.0174 * (1.072 ** (temp_c - 28.0))
 vol_snr = snr * mlvss_kgm3
-sdnr = 0.0717231633538879 * (1.04 ** (temp_c - 28.0))
+sdnr = 0.09563088447185053 * (1.04 ** (temp_c - 28.0))
 vol_sdnr = sdnr * mlvss_kgm3
 
 # NITROGEN & RECYCLE BALANCE
