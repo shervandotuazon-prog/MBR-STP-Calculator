@@ -42,11 +42,10 @@ inf_alk = st.sidebar.number_input("Influent Total Alkalinity (mg/L CaCO3)", valu
 recycled_do = st.sidebar.number_input("Recycled DO Concentration (mg/L)", value=3.0, step=0.5)
 
 # --- CORE CALCULATION ENGINE (EXACT EXCEL EQUATIONS) ---
-# 1. Design Targets (Linked to Sidebar Effluent Limits)
 tgt_bod = eff_bod * 0.20          # e.g., 30 -> 6 mg/L
 tgt_cod = eff_cod * 0.50          # e.g., 80 -> 40 mg/L
 tgt_nh3 = eff_nh3 * 0.50          # e.g., 4 -> 2 mg/L
-tgt_no3 = round(eff_no3 * 0.80, 1) # e.g., 10 -> 8.0 mg/L (Reuse) | 14 -> 11.2 mg/L (DENR Class C)
+tgt_no3 = 8.0 if eff_no3 <= 10 else 11.0  # <-- REPLACE LINE 49 WITH THIS LINE
 tgt_po4 = eff_po4 * 0.50          # e.g., 4 -> 2 mg/L
 tgt_tss = eff_tss * 0.10          # e.g., 100 -> 10 mg/L
 tgt_og  = eff_og * 0.60           # e.g., 5 -> 3 mg/L
