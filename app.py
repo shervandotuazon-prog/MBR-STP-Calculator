@@ -360,9 +360,4 @@ st.download_button(
     data=buffer.getvalue(),
     file_name=f"MBR_STP_Complete_Design_{int(inflow)}CMD.xlsx",
     mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-st.download_button(
-    label="Download Complete MBR STP Calculation Workbook (.xlsx)",
-    data=buffer.getvalue(),
-    file_name=f"MBR_STP_Complete_Design_{int(inflow)}CMD.xlsx",
-    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 )
