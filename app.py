@@ -40,14 +40,6 @@ mbr_flux = st.sidebar.number_input("MBR Design Gross Flux (LMH)", value=19.0, st
 inf_alk = st.sidebar.number_input("Influent Total Alkalinity (mg/L CaCO3)", value=100.0, step=10.0)
 recycled_do = st.sidebar.number_input("Recycled DO Concentration (mg/L)", value=2.0, step=0.5)
 # --- CORE CALCULATION ENGINE (EXACT EXCEL EQUATIONS) ---
-tgt_bod = eff_bod * 0.20          # e.g., 30 -> 6 mg/L
-tgt_cod = eff_cod * 0.50          # e.g., 80 -> 40 mg/L
-tgt_nh3 = eff_nh3 * 0.50          # e.g., 4 -> 2 mg/L
-tgt_no3 = 8.0 if for_reuse == "Yes" else 11.0
-tgt_po4 = eff_po4 * 0.50          # e.g., 4 -> 2 mg/L
-tgt_tss = eff_tss * 0.10          # e.g., 100 -> 10 mg/L
-tgt_og  = eff_og * 0.60           # e.g., 5 -> 3 mg/L
-tgt_mbas = eff_mbas * 0.80        # e.g., 15 -> 12 mg/L
 
 # 1.1 Flows
 q_avg = inflow / op_hrs
