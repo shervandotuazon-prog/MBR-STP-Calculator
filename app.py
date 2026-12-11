@@ -39,8 +39,7 @@ design_mlss = st.sidebar.number_input("Design Aeration MLSS (mg/L)", value=6500.
 eqt_hrt = st.sidebar.number_input("EQT Hydraulic Retention Time (hrs)", value=6.0, step=0.5)
 mbr_flux = st.sidebar.number_input("MBR Design Gross Flux (LMH)", value=19.0, step=1.0)
 inf_alk = st.sidebar.number_input("Influent Total Alkalinity (mg/L CaCO3)", value=100.0, step=10.0)
-recycled_do = st.sidebar.number_input("Recycled DO Concentration (mg/L)", value=3.0, step=0.5)
-
+recycled_do = st.sidebar.number_input("Recycled DO Concentration (mg/L)", value=2.0, step=0.5)
 # --- CORE CALCULATION ENGINE (EXACT EXCEL EQUATIONS) ---
 tgt_bod = eff_bod * 0.20          # e.g., 30 -> 6 mg/L
 tgt_cod = eff_cod * 0.50          # e.g., 80 -> 40 mg/L
