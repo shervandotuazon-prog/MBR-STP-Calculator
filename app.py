@@ -50,7 +50,6 @@ inf_mbas = st.sidebar.number_input("Influent Surfactants (mg/L)", value=30.0, st
 st.sidebar.header("3. Biological Design Criteria")
 temp_c = st.sidebar.number_input("Wastewater temperature (°C)", value=28.0, step=0.5)
 design_mlss = st.sidebar.number_input("Design aeration MLSS (MBR) (mg/L)", value=6500.0, step=250.0)
-design_mlss = st.sidebar.number_input("Design aeration MLSS (MBR) (mg/L)", value=6500.0, step=250.0)
 if inf_bod < 200.0 and (inf_bod / inf_nh3 if inf_nh3 > 0 else 0) < 3.5:
     st.sidebar.warning("Low-BOD / High-N: Lower Design MLSS to 4,000–5,000 mg/L (Prevents SRT > 28d)")
 elif inf_bod > 500.0:
