@@ -192,7 +192,7 @@ defoamer_note = "Silicone-Free / Polyalkylene Glycol (PAG) or Fatty-Alcohol Defo
 # ==============================================================================
 # DISPLAY: TOP EXECUTIVE RESULTS DASHBOARD (MATCHING EXCEL "RESULTS" BLOCK)
 # ==============================================================================
-Use code with caution.
+
 st.subheader("RESULTS — Executive Summary")
 m1, m2, m3, m4 = st.columns(4)
 m1.metric("MLR/RAS Recycle ratio", f"{design_r:.1f}", f"{exp_eff_no3:.2f} mg/L NO3 ({no3_check})")
