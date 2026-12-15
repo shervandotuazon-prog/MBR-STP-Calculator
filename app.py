@@ -24,7 +24,16 @@ with st.sidebar.expander("Client Effluent Limits (Column D)", expanded=False):
     eff_mbas = st.number_input("Effluent Surfactants Limit (mg/L)", value=3.0, step=1.0)
 
 with st.sidebar.expander("Design Effluent Targets (Column E)", expanded=True):
-    limit_checks = [
+    
+    tgt_bod = st.number_input("Design BOD target (mg/L)", value=27.0, step=1.0)
+    tgt_cod = st.number_input("Design COD target (mg/L)", value=54.0, step=5.0)
+    tgt_nh3 = st.number_input("Design Ammonia (NH3-N) target (mg/L)", value=3.0, step=0.5)
+    tgt_no3 = st.number_input("Design Nitrate (NO3-N) target (mg/L)", value=18.0, step=0.5)
+    tgt_po4 = st.number_input("Design Reactive Phosphate target (mg/L)", value=2.0, step=0.5)
+    tgt_tss = st.number_input("Design TSS target (mg/L)", value=90.0, step=1.0)
+    tgt_og = st.number_input("Design Oil and grease target (mg/L)", value=5.0, step=0.5)
+    tgt_mbas = st.number_input("Design Surfactants target (mg/L)", value=3.0, step=1.0)
+limit_checks = [
     ("BOD", tgt_bod, eff_bod),
     ("COD", tgt_cod, eff_cod),
     ("NH3-N", tgt_nh3, eff_nh3),
@@ -37,14 +46,6 @@ with st.sidebar.expander("Design Effluent Targets (Column E)", expanded=True):
 for label, tgt_val, eff_val in limit_checks:
     if tgt_val > eff_val:
         st.sidebar.warning(f"{label} target ({tgt_val:g} mg/L) exceeds client limit ({eff_val:g} mg/L).")
-    tgt_bod = st.number_input("Design BOD target (mg/L)", value=27.0, step=1.0)
-    tgt_cod = st.number_input("Design COD target (mg/L)", value=54.0, step=5.0)
-    tgt_nh3 = st.number_input("Design Ammonia (NH3-N) target (mg/L)", value=3.0, step=0.5)
-    tgt_no3 = st.number_input("Design Nitrate (NO3-N) target (mg/L)", value=18.0, step=0.5)
-    tgt_po4 = st.number_input("Design Reactive Phosphate target (mg/L)", value=2.0, step=0.5)
-    tgt_tss = st.number_input("Design TSS target (mg/L)", value=90.0, step=1.0)
-    tgt_og = st.number_input("Design Oil and grease target (mg/L)", value=5.0, step=0.5)
-    tgt_mbas = st.number_input("Design Surfactants target (mg/L)", value=3.0, step=1.0)
 
 st.sidebar.header("2. Influent Data")
 inflow = st.sidebar.number_input("Inflow (cu.m/day)", value=20000.0, step=100.0)
