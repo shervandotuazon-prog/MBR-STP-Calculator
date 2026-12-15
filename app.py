@@ -259,8 +259,7 @@ tank_specs = [
 ("Chlorine contact/clean water tank", cct_vol, 1, 2.5, 4.0, 0.5),
 ]
 civil_rows = []
-for name, vol, trains, hw, lw, fb in tank_specs:
-w_exact = math.sqrt(((vol / trains) / hw) / lw)
+for name, vol, trains, hw, lw, fb in tank_specs:w_exact = math.sqrt(((vol / trains) / hw) / lw)
 l_exact = w_exact * lw
 w_round = math.ceil(w_exact * 10.0) / 10.0
 l_round = math.ceil(l_exact * 10.0) / 10.0
