@@ -304,8 +304,8 @@ pump_inputs = [
 ]
 pump_rows = []
 for svc, flow_type, tot_q, tdh in pump_inputs:
-if flow_type == "pump":
-duty = duty_count(tot_q)
+    if flow_type == "pump":
+        duty = duty_count(tot_q)
 standby = 1
 installed = duty + standby
 q_each = tot_q / duty
@@ -418,11 +418,11 @@ with st.expander("View Full Step-by-Step Calculation Sheet (All Sections & Inter
 st.dataframe(df_full_calc, use_container_width=True, hide_index=True)
 buffer = io.BytesIO()
 with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
-df_res_left.to_excel(writer, sheet_name="Executive_Results", index=False, startrow=0, startcol=0)
-df_res_right.to_excel(writer, sheet_name="Executive_Results", index=False, startrow=0, startcol=4)
-df_civil.to_excel(writer, sheet_name="Civil_Dimensions", index=False)
-df_pumps.to_excel(writer, sheet_name="Submersible_Pumps", index=False)
-df_full_calc.to_excel(writer, sheet_name="Full_StepByStep_Calc", index=False)
+    df_res_left.to_excel(writer, sheet_name="Executive_Results", index=False, startrow=0, startcol=0)
+    df_res_right.to_excel(writer, sheet_name="Executive_Results", index=False, startrow=0, startcol=4)
+    df_civil.to_excel(writer, sheet_name="Civil_Dimensions", index=False)
+    df_pumps.to_excel(writer, sheet_name="Submersible_Pumps", index=False)
+    df_full_calc.to_excel(writer, sheet_name="Full_StepByStep_Calc", index=False)
 st.download_button(
 label="Download Complete MBR STP Calculation Workbook (.xlsx)",
 data=buffer.getvalue(),
