@@ -66,6 +66,9 @@ inf_alk = st.sidebar.number_input("Influent alkalinity input (mg/L CaCO3)", valu
 recycled_do = st.sidebar.number_input("Recycled DO concentration (mg/L)", value=3.0, step=0.5)
 was_hrs = st.sidebar.number_input("WAS pumping window (hrs/day)", value=2.0, min_value=0.5, max_value=24.0, step=0.5)
 tdh_eqt = st.sidebar.number_input("EQT Lift Pump TDH (m)", value=10.0, step=0.5)
+tdh_anox = st.sidebar.number_input("Anoxic to Aeration TDH (m, if pumped)", value=4.0, step=0.5)
+tdh_aer = st.sidebar.number_input("Aeration to MBR TDH (m, if pumped)", value=4.0, step=0.5)
+tdh_mbr = st.sidebar.number_input("MBR to CCT TDH (m, if pumped)", value=6.5, step=0.5)
 tdh_ras = st.sidebar.number_input("RAS/MLR Return Pump TDH (m)", value=10.0, step=0.5)
 tdh_was = st.sidebar.number_input("WAS Pump TDH (m)", value=10.0, step=0.5)
 
@@ -304,13 +307,21 @@ def duty_count(flow_m3hr):
         return 6
     return 7
 
+with st.sidebar.expander("Line Flow Mode (pump / gravity)", expanded=False):
+    mode_eqt = st.selectbox("EQT to Anoxic tank", ["pump", "gravity"], index=0)
+    mode_anox = st.selectbox("Anoxic tank to Aeration tank", ["gravity", "pump"], index=0)
+    mode_aer = st.selectbox("Aeration tank to MBR", ["gravity", "pump"], index=0)
+    mode_mbr = st.selectbox("MBR to Chlorine contact / clean water tank", ["gravity", "pump"], index=0)
+    mode_ras = st.selectbox("RAS/MLR return loop to Anoxic tank", ["pump", "gravity"], index=0)
+    mode_was = st.selectbox("WAS to ASD", ["pump", "gravity"], index=0)
+
 pump_inputs = [
-    ("EQT to Anoxic tank", "pump", q_peak, tdh_eqt),
-    ("Anoxic tank to Aeration tank", "gravity", 0.0, 0.0),
-    ("Aeration tank to MBR", "gravity", 0.0, 0.0),
-    ("MBR to Chlorine contact / clean water tank", "gravity", 0.0, 0.0),
-    ("RAS/MLR return loop to Anoxic tank", "pump", q_return, tdh_ras),
-    ("WAS to ASD", "pump", daily_was_vol / was_hrs, tdh_was),
+    ("EQT to Anoxic tank", mode_eqt, q_peak, tdh_eqt),
+    ("Anoxic tank to Aeration tank", mode_anox, q_bio_through, tdh_anox),
+    ("Aeration tank to MBR", mode_aer, q_bio_through, tdh_aer),
+    ("MBR to Chlorine contact / clean water tank", mode_mbr, q_peak, tdh_mbr),
+    ("RAS/MLR return loop to Anoxic tank", mode_ras, q_return, tdh_ras),
+    ("WAS to ASD", mode_was, daily_was_vol / was_hrs, tdh_was),
 ]
 pump_rows = []
 for svc, flow_type, tot_q, tdh in pump_inputs:
@@ -324,6 +335,8 @@ for svc, flow_type, tot_q, tdh in pump_inputs:
         motor_kw = max(0.75, math.ceil(shaft_kw * 1.20 * 10.0) / 10.0)
         note = f"{duty}duty+{standby}standby"
     else:
+        tot_q = 0.0
+        tdh = 0.0
         duty = 0
         standby = 0
         installed = 0
@@ -337,7 +350,6 @@ for svc, flow_type, tot_q, tdh in pump_inputs:
         round(q_each, 2), round(ls_each, 2), round(tdh, 1),
         round(shaft_kw, 2), round(motor_kw, 1), note
     ])
-
 df_pumps = pd.DataFrame(pump_rows, columns=[
     "Submersible pump service", "Type of flow", "Total design flow, cu.m/hr",
     "Duty pumps, QTY", "Standby pumps, QTY", "Total installed, QTY",
