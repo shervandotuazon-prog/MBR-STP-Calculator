@@ -206,8 +206,7 @@ m2.metric("Total system SRT", f"{total_system_srt:.2f} days", f"Aerobic: {aerobi
 m3.metric("Required MBR membrane area", f"{req_mbr_area:,.2f} sq.m", f"MBR MLSS: {mbr_mlss:,.2f} mg/L ({mbr_mlss_check})")
 m4.metric("Total Blower Airflow", f"{fine_bubble_airflow + mbr_scouring_air:,.2f} Nm³/hr", f"Fine: {fine_bubble_airflow:.2f} | Scour: {mbr_scouring_air:.2f}")
 c_left, c_right = st.columns(2)
-with c_left:
-st.markdown("Tank Sizes & Dosing System")
+with c_left:st.markdown("Tank Sizes & Dosing System")
 results_left = [
 ("EQT required volume", round(eqt_vol, 2), "cu.m"),
 ("Governing Anoxic tank volume", round(gov_anoxic_vol, 2), "cu.m"),
