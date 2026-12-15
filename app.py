@@ -108,8 +108,8 @@ vol_sdnr = sdnr * mlvss_kgm3
 
 n_cell_growth = (bio_vss_kgd * 0.018) / (inflow / 1000.0)
 nh3_oxidized = max(0.0, inf_nh3 - n_cell_growth - tgt_nh3)
-total_no3_prod = max(0.0, inf_nh3 + inf_no3 - n_cell_growth - tgt_nh3)
-min_req_r = max(0.0, (total_no3_prod / tgt_no3) - 1.0)
+total_no3_prod = max(0.0, nh3_oxidized + inf_no3)
+min_req_r = max(0.0, (total_no3_prod / tgt_no3) - 1.0) if tgt_no3 > 0 else 0.0
 design_r = max(3.0, math.ceil(min_req_r * 10.0) / 10.0)
 exp_eff_no3 = total_no3_prod / (1.0 + design_r)
 no3_check = "Safe" if exp_eff_no3 <= tgt_no3 else "Warning: increase the recycle ratio"
@@ -139,7 +139,7 @@ aer_base_vol = max(aer_bod_vol, aer_nit_vol)
 
 mbr_vol = inflow * 0.10
 
-pac_powder_kgd = ((inf_po4 - tgt_po4) * (inflow / 1000.0)) * 1.79 * 1.5
+pac_powder_kgd = max(0.0, (inf_po4 - tgt_po4) * (inflow / 1000.0)) * 1.79 * 1.5
 pac_10pct_lhr = (pac_powder_kgd / 0.10 / 1.05) / 24.0
 
 net_alk_needed = max(0.0, (((total_no3_prod * 7.14) - (net_no3_denit * 3.57) + 60.0) - inf_alk) * (inflow / 1000.0))
@@ -175,7 +175,12 @@ aer_srt_check = (
     else ("Failed: increase aeration tank volume" if aerobic_srt < 8.0 else "High SRT (>28d): Raise MLSS to shrink tank & verify SNR")
 )
 
-aor_kgd = (1.1 * bod_removed) + (4.57 * ((total_no3_prod * inflow) / 1000.0)) - (2.86 * net_no3_mass_rem)
+aor_kgd = max(
+    0.0,
+    (1.1 * bod_removed)
+    + (4.57 * ((nh3_oxidized * inflow) / 1000.0))
+    - (2.86 * net_no3_mass_rem),
+)
 alpha_factor = 0.38 if inf_mbas > 10.0 else 0.45
 sor_kgd = aor_kgd / alpha_factor
 fine_bubble_airflow = sor_kgd / (24.0 * 0.28 * 0.25)
@@ -325,7 +330,7 @@ pump_inputs = [
 ]
 pump_rows = []
 for svc, flow_type, tot_q, tdh in pump_inputs:
-    if flow_type == "pump":
+    if flow_type == "pump" and tot_q > 0.0:
         duty = duty_count(tot_q)
         standby = 1
         installed = duty + standby
