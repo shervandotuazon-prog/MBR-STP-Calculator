@@ -426,17 +426,19 @@ full_calc_rows = [
     ]
 df_full_calc = pd.DataFrame(full_calc_rows, columns=["Section", "Parameter", "Calculated Value", "Unit / Status"])
 with st.expander("View Full Step-by-Step Calculation Sheet (All Sections & Intermediate Values)", expanded=False):
-st.dataframe(df_full_calc, use_container_width=True, hide_index=True)
+    st.dataframe(df_full_calc, use_container_width=True, hide_index=True)
+
 buffer = io.BytesIO()
 with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
-df_res_left.to_excel(writer, sheet_name="Executive_Results", index=False, startrow=0, startcol=0)
-df_res_right.to_excel(writer, sheet_name="Executive_Results", index=False, startrow=0, startcol=4)
-df_civil.to_excel(writer, sheet_name="Civil_Dimensions", index=False)
-df_pumps.to_excel(writer, sheet_name="Submersible_Pumps", index=False)
-df_full_calc.to_excel(writer, sheet_name="Full_StepByStep_Calc", index=False)
+    df_res_left.to_excel(writer, sheet_name="Executive_Results", index=False, startrow=0, startcol=0)
+    df_res_right.to_excel(writer, sheet_name="Executive_Results", index=False, startrow=0, startcol=4)
+    df_civil.to_excel(writer, sheet_name="Civil_Dimensions", index=False)
+    df_pumps.to_excel(writer, sheet_name="Submersible_Pumps", index=False)
+    df_full_calc.to_excel(writer, sheet_name="Full_StepByStep_Calc", index=False)
+
 st.download_button(
-label="Download Complete MBR STP Calculation Workbook (.xlsx)",
-data=buffer.getvalue(),
-file_name=f"MBR_STP_Complete_Design_{int(inflow)}CMD.xlsx",
-mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    label="Download Complete MBR STP Calculation Workbook (.xlsx)",
+    data=buffer.getvalue(),
+    file_name=f"MBR_STP_Complete_Design_{int(inflow)}CMD.xlsx",
+    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 )
