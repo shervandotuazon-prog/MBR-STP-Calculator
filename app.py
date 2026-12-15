@@ -225,8 +225,7 @@ results_left = [
 ]
 df_res_left = pd.DataFrame(results_left, columns=["Parameter", "Value", "Unit"])
 st.dataframe(df_res_left, use_container_width=True, hide_index=True)
-with c_right:
-st.markdown("Process, Blowers & Sludge Balance")
+with c_right:st.markdown("Process, Blowers & Sludge Balance")
 results_right = [
 ("MLR/RAS Recycle ratio", round(design_r, 2), f"ratio ({no3_check})"),
 ("Resulting MBR tank MLSS", round(mbr_mlss, 2), f"mg/L ({mbr_mlss_check})"),
