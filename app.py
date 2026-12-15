@@ -280,8 +280,7 @@ st.dataframe(df_civil, use_container_width=True, hide_index=True)
 #SUBMERSIBLE PUMP SCHEDULE (TIERED DUTY + 1 COMMON STANDBY)
 #==============================================================================
 st.subheader("Submersible Pump Schedule")
-def duty_count(flow_m3hr):
-if flow_m3hr <= 200.0:
+def duty_count(flow_m3hr):if flow_m3hr <= 200.0:
 return 1
 if flow_m3hr <= 400.0:
 return 2
