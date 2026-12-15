@@ -281,19 +281,19 @@ st.dataframe(df_civil, use_container_width=True, hide_index=True)
 #==============================================================================
 st.subheader("Submersible Pump Schedule")
 def duty_count(flow_m3hr):
-if flow_m3hr <= 200.0:
-return 1
+    if flow_m3hr <= 200.0:
+        return 1
 if flow_m3hr <= 400.0:
-return 2
+    return 2
 if flow_m3hr <= 800.0:
-return 3
+    return 3
 if flow_m3hr <= 1500.0:
-return 4
+    return 4
 if flow_m3hr <= 2000.0:
-return 5
+    return 5
 if flow_m3hr <= 3000.0:
-return 6
-return 7
+    return 6
+    return 7
 pump_inputs = [
 ("EQT to Anoxic tank", "pump", q_peak, tdh_eqt),
 ("Anoxic tank to Aeration tank", "gravity", 0.0, 0.0),
