@@ -87,7 +87,7 @@ load_tss = (inf_tss * inflow) / 1000.0
 load_og = (inf_og * inflow) / 1000.0
 load_mbas = (inf_mbas * inflow) / 1000.0
 
-bod_removed = ((inf_bod - tgt_bod) * inflow) / 1000.0
+bod_removed = max(0.0, ((inf_bod - tgt_bod) * inflow) / 1000.0)
 cn_ratio = inf_bod / inf_nh3 if inf_nh3 > 0 else 0.0
 cod_bod_ratio = inf_cod / inf_bod if inf_bod > 0 else 0.0
 cod_bod_check = (
@@ -142,7 +142,10 @@ mbr_vol = inflow * 0.10
 pac_powder_kgd = max(0.0, (inf_po4 - tgt_po4) * (inflow / 1000.0)) * 1.79 * 1.5
 pac_10pct_lhr = (pac_powder_kgd / 0.10 / 1.05) / 24.0
 
-net_alk_needed = max(0.0, (((total_no3_prod * 7.14) - (net_no3_denit * 3.57) + 60.0) - inf_alk) * (inflow / 1000.0))
+net_alk_needed = max(
+    0.0,
+    (((nh3_oxidized * 7.14) - (net_no3_denit * 3.57) + 60.0) - inf_alk) * (inflow / 1000.0),
+)
 naoh_pure_kgd = net_alk_needed * 0.80
 naoh_50pct_lhr = (naoh_pure_kgd / 0.50 / 1.52) / 24.0
 
@@ -152,7 +155,7 @@ total_was_kgd = bio_tss_kgd + (load_tss * 0.30) + (pac_powder_kgd * 0.35) + ext_
 init_biomass_kg = ((gov_anoxic_vol + aer_base_vol) * (design_mlss / 1000.0)) + (mbr_vol * (mbr_mlss / 1000.0))
 init_aer_biomass_kg = (aer_base_vol * (design_mlss / 1000.0)) + (mbr_vol * (mbr_mlss / 1000.0))
 init_total_srt = init_biomass_kg / total_was_kgd
-init_aer_srt = init_aer_biomass_kg / total_was_kgd
+init_aer_srt = (init_aer_biomass_kg / total_was_kgd) if total_was_kgd > 0 else 0.0
 
 if init_aer_srt < 8.0:
     adj_aer_vol = ((8.5 * total_was_kgd) - (mbr_vol * (mbr_mlss / 1000.0))) / (design_mlss / 1000.0)
@@ -163,8 +166,8 @@ else:
 
 total_biomass_kg = ((gov_anoxic_vol + gov_aerobic_vol) * (design_mlss / 1000.0)) + (mbr_vol * (mbr_mlss / 1000.0))
 aerobic_biomass_kg = (gov_aerobic_vol * (design_mlss / 1000.0)) + (mbr_vol * (mbr_mlss / 1000.0))
-total_system_srt = total_biomass_kg / total_was_kgd
-aerobic_srt = aerobic_biomass_kg / total_was_kgd
+total_system_srt = (total_biomass_kg / total_was_kgd) if total_was_kgd > 0 else 0.0
+aerobic_srt = (aerobic_biomass_kg / total_was_kgd) if total_was_kgd > 0 else 0.0
 
 total_srt_check = (
     "Pass" if 10.0 <= total_system_srt <= 28.0
