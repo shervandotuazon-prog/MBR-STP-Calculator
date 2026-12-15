@@ -24,6 +24,19 @@ with st.sidebar.expander("Client Effluent Limits (Column D)", expanded=False):
     eff_mbas = st.number_input("Effluent Surfactants Limit (mg/L)", value=3.0, step=1.0)
 
 with st.sidebar.expander("Design Effluent Targets (Column E)", expanded=True):
+    limit_checks = [
+    ("BOD", tgt_bod, eff_bod),
+    ("COD", tgt_cod, eff_cod),
+    ("NH3-N", tgt_nh3, eff_nh3),
+    ("NO3-N", tgt_no3, eff_no3),
+    ("PO4", tgt_po4, eff_po4),
+    ("TSS", tgt_tss, eff_tss),
+    ("Oil & Grease", tgt_og, eff_og),
+    ("Surfactants", tgt_mbas, eff_mbas),
+]
+for label, tgt_val, eff_val in limit_checks:
+    if tgt_val > eff_val:
+        st.sidebar.warning(f"{label} target ({tgt_val:g} mg/L) exceeds client limit ({eff_val:g} mg/L).")
     tgt_bod = st.number_input("Design BOD target (mg/L)", value=27.0, step=1.0)
     tgt_cod = st.number_input("Design COD target (mg/L)", value=54.0, step=5.0)
     tgt_nh3 = st.number_input("Design Ammonia (NH3-N) target (mg/L)", value=3.0, step=0.5)
@@ -53,7 +66,7 @@ design_mlss = st.sidebar.number_input("Design aeration MLSS (MBR) (mg/L)", value
 
 cn_preview = inf_bod / inf_nh3 if inf_nh3 > 0 else 0.0
 if inf_bod < 200.0 and cn_preview < 3.5:
-    st.sidebar.warning("Low-BOD / High-N: Lower Design MLSS to 4,500–5,000 mg/L (or verify SNR).")
+    st.sidebar.warning("Low-BOD / High-N: Keep Design MLSS at 6,500–8,000 mg/L to limit tank size and verify SNR.")
 elif inf_bod > 500.0:
     st.sidebar.info("High-BOD: Use 6,500–7,500 mg/L MLSS.")
 else:
@@ -154,7 +167,7 @@ total_was_kgd = bio_tss_kgd + (load_tss * 0.30) + (pac_powder_kgd * 0.35) + ext_
 
 init_biomass_kg = ((gov_anoxic_vol + aer_base_vol) * (design_mlss / 1000.0)) + (mbr_vol * (mbr_mlss / 1000.0))
 init_aer_biomass_kg = (aer_base_vol * (design_mlss / 1000.0)) + (mbr_vol * (mbr_mlss / 1000.0))
-init_total_srt = init_biomass_kg / total_was_kgd
+init_total_srt = (init_biomass_kg / total_was_kgd) if total_was_kgd > 0 else 0.0
 init_aer_srt = (init_aer_biomass_kg / total_was_kgd) if total_was_kgd > 0 else 0.0
 
 if init_aer_srt < 8.0:
