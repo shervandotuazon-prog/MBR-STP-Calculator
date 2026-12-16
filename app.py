@@ -144,7 +144,7 @@ cn_check = "carbon dosing is required" if supp_bod_req > 0 else "no external car
 
 eqt_vol = q_peak * eqt_hrt
 anoxic_kin_vol = (net_no3_mass_rem + recycled_do_load) / vol_sdnr
-anoxic_hyd_vol = q_bio_through * 1.0
+anoxic_hyd_vol = q_avg * 2.0
 gov_anoxic_vol = max(anoxic_kin_vol, anoxic_hyd_vol)
 
 aer_bod_vol = bod_removed / (0.493 * mlvss_kgm3)
