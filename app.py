@@ -117,8 +117,6 @@ bio_tss_kgd = bio_vss_kgd / vol_frac
 
 snr = 0.0174 * (1.072 ** (temp_c - 28.0))
 vol_snr = snr * mlvss_kgm3
-sdnr = 0.0717231633538879 * (1.04 ** (temp_c - 28.0))
-vol_sdnr = sdnr * mlvss_kgm3
 
 n_cell_growth = (bio_vss_kgd * 0.018) / (inflow / 1000.0)
 nh3_oxidized = max(0.0, inf_nh3 - n_cell_growth - tgt_nh3)
@@ -138,6 +136,11 @@ net_no3_mass_rem = (net_no3_denit * inflow) / 1000.0
 recycled_do_load = (q_return * 24.0 * recycled_do * 0.35) / 1000.0
 anoxic_bod_needed = (net_no3_mass_rem + recycled_do_load) * 4.5
 supp_bod_req = max(0.0, anoxic_bod_needed - (bod_removed * 0.65))
+supp_bod_req = max(0.0, anoxic_bod_needed - (bod_removed * 0.65))
+base_sdnr = 0.105 if supp_bod_req > 0 else 0.0717231633538879
+sdnr = base_sdnr * (1.04 ** (temp_c - 28.0))
+vol_sdnr = sdnr * mlvss_kgm3
+carbon_pump_opt1 = (supp_bod_req / 0.75 / 1.38) / 24.0
 carbon_pump_opt1 = (supp_bod_req / 0.75 / 1.38) / 24.0
 carbon_pump_opt2 = (supp_bod_req / 0.85 / 1.07) / 24.0
 cn_check = "carbon dosing is required" if supp_bod_req > 0 else "no external carbon dosing needed"
