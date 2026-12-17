@@ -382,6 +382,48 @@ df_pumps = pd.DataFrame(pump_rows, columns=[
     "Hydraulic + shaft kW/pump", "Recommended motor, kW", "Arrangement notes"
 ])
 st.dataframe(df_pumps, use_container_width=True, hide_index=True)
+# ==============================================================================
+# AIR BLOWER SCHEDULE (3-SYSTEM HEADER + 1 COMMON STANDBY, kPa)
+# ==============================================================================
+st.subheader("Air Blower Schedule")
+
+def blower_duty_count(airflow_nm3hr):
+    if airflow_nm3hr <= 1500.0:
+        return 1
+    if airflow_nm3hr <= 3000.0:
+        return 2
+    if airflow_nm3hr <= 5000.0:
+        return 3
+    return 4
+
+blower_inputs = [
+    ("Aeration fine bubble blower", fine_bubble_airflow, 4.5, 7.0),
+    ("MBR coarse scouring blower", mbr_scouring_air, 3.5, 4.0),
+    ("EQT+ASD coarse mixing blower", (eqt_vol + asd_opt1_vol) * 1.5, 4.0, 4.0),
+]
+blower_rows = []
+for svc, tot_air, depth_m, loss_kpa in blower_inputs:
+    duty = blower_duty_count(tot_air) if tot_air > 0.0 else 0
+    standby = 1 if tot_air > 0.0 else 0
+    installed = duty + standby
+    air_each = tot_air / duty if duty > 0 else 0.0
+    press_kpa = (depth_m * 9.81) + loss_kpa
+    shaft_kw = ((air_each / 3600.0) * press_kpa) / 0.65
+    motor_kw = math.ceil(shaft_kw * 1.20) if shaft_kw > 0.0 else 0
+    blower_rows.append([
+        svc, round(tot_air, 2), duty, standby, installed,
+        round(air_each, 2), round(depth_m, 1), round(loss_kpa, 1),
+        round(press_kpa, 3), round(shaft_kw, 2), motor_kw
+    ])
+
+df_blowers = pd.DataFrame(blower_rows, columns=[
+    "Blower system service", "Total design airflow (N cu.m/hr)",
+    "Duty blowers (QTY)", "Standby blowers (QTY)", "Total installed (QTY)",
+    "Airflow per blower (N cu.m/hr)", "Governing water depth (m)",
+    "Diffuser + pipe loss (kPa)", "Discharge pressure (kPa)",
+    "Shaft power/blower (kW)", "Recommended motor (kW)"
+])
+st.dataframe(df_blowers, use_container_width=True, hide_index=True)
 
 # ==============================================================================
 # FULL STEP-BY-STEP CALCULATION SHEET & MULTI-TAB EXCEL EXPORT
@@ -471,6 +513,7 @@ with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
     df_res_right.to_excel(writer, sheet_name="Executive_Results", index=False, startrow=0, startcol=4)
     df_civil.to_excel(writer, sheet_name="Civil_Dimensions", index=False)
     df_pumps.to_excel(writer, sheet_name="Submersible_Pumps", index=False)
+    df_blowers.to_excel(writer, sheet_name="Air_Blowers", index=False)
     df_full_calc.to_excel(writer, sheet_name="Full_StepByStep_Calc", index=False)
 
 st.download_button(
