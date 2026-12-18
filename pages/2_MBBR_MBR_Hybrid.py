@@ -176,7 +176,8 @@ mbbr_nit_area = (nh3_oxidized * inflow) / adj_salr_nh3
 gov_mbbr_vol = (max(mbbr_bod_area, mbbr_nit_area) / media_choice) / mbbr_fill
 req_media_vol = gov_mbbr_vol * mbbr_fill
 retention_screen_area = q_bio_through / 35.0
-
+if inflow < 1000.0:
+    hybrid_verdict = "Note: Pure MBR likely more economical (<1,000 CMD)"
 elif mbbr_nit_area > mbbr_bod_area:
     hybrid_verdict = "Optimal for Hybrid MBBR-MBR (Nitrification-governed concrete savings)"
 else:
@@ -520,8 +521,7 @@ full_calc_rows = [
     ("DISINFECTION & DEFOAMER", "Target chlorine (Cl2) dose", round(target_cl2_dose, 2), "mg/L"),
     ("DISINFECTION & DEFOAMER", "Pure chlorine (Cl2) required", round(pure_cl2_kgd, 4), "kg Cl2/day"),
     ("DISINFECTION & DEFOAMER", "12% liquid NaOCl dosing rate", round(naocl_12pct_lhr, 4), "L/hr"),
-    ("DISINFECTION & DEFOAMER", "Chlorine contact/clean water tank (30 mins)", round(cct_vol, 4), "cu.m"),pump_rows.append([
-        svc, flow_type, round(tot_q, 2), duty, standby, installed,
+    ("DISINFECTION & DEFOAMER", "Chlorine contact/clean water tank (30 mins)", round(cct_vol, 4), "cu.m")
     ("DISINFECTION & DEFOAMER", "Target defoamer dose", round(target_defoamer_dose, 2), f"mg/L ({defoamer_note})"),
     ("DISINFECTION & DEFOAMER", "Neat defoamer required", round(neat_defoamer_kgd, 4), "kg/day"),
     ("DISINFECTION & DEFOAMER", "Neat liquid defoamer rate", round(neat_defoamer_lhr, 4), "L/hr"),
