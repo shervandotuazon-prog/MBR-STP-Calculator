@@ -3,7 +3,6 @@ import io
 import pandas as pd
 import streamlit as st
 
-st.set_page_config(page_title="MBR STP Process & Civil Calculator", layout="wide")
 st.title("MBR Sewage Treatment Plant (STP) Calculator")
 st.caption("Synced with Master MBR STP Excel Workbook (Metcalf & Eddy Kinetics)")
 
