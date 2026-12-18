@@ -177,351 +177,373 @@ gov_mbbr_vol = (max(mbbr_bod_area, mbbr_nit_area) / media_choice) / mbbr_fill
 req_media_vol = gov_mbbr_vol * mbbr_fill
 retention_screen_area = q_bio_through / 35.0
 
-if inflow < 1000.0:
-    hybrid_verdict = "Note: Pure MBR likely more economical (<1,000 CMD)"
 elif mbbr_nit_area > mbbr_bod_area:
-hybrid_verdict = "Optimal for Hybrid MBBR-MBR (Nitrification-governed concrete savings)"
+    hybrid_verdict = "Optimal for Hybrid MBBR-MBR (Nitrification-governed concrete savings)"
 else:
-hybrid_verdict = "Consider 2-Stage MBBR or Pure MBR (BOD-governed)"
+    hybrid_verdict = "Consider 2-Stage MBBR or Pure MBR (BOD-governed)"
+
 mbr_vol = inflow * 0.10
+
 pac_powder_kgd = max(0.0, (inf_po4 - tgt_po4) * (inflow / 1000.0)) * 1.79 * 1.5
 pac_10pct_lhr = (pac_powder_kgd / 0.10 / 1.05) / 24.0
+
 net_alk_needed = max(
-0.0,
-(((nh3_oxidized * 7.14) - (net_no3_denit * 3.57) + 60.0) - inf_alk) * (inflow / 1000.0),
+    0.0,
+    (((nh3_oxidized * 7.14) - (net_no3_denit * 3.57) + 60.0) - inf_alk) * (inflow / 1000.0),
 )
 naoh_pure_kgd = net_alk_needed * 0.80
 naoh_50pct_lhr = (naoh_pure_kgd / 0.50 / 1.52) / 24.0
+
 ext_carbon_tss = (supp_bod_req * 0.35) / vol_frac
 total_was_kgd = bio_tss_kgd + (load_tss * 0.30) + (pac_powder_kgd * 0.35) + ext_carbon_tss
+
 total_biomass_kg = ((gov_anoxic_vol + gov_mbbr_vol) * (design_mlss / 1000.0)) + (mbr_vol * (mbr_mlss / 1000.0))
 aerobic_biomass_kg = (gov_mbbr_vol * (design_mlss / 1000.0)) + (mbr_vol * (mbr_mlss / 1000.0))
 total_system_srt = (total_biomass_kg / total_was_kgd) if total_was_kgd > 0 else 0.0
 aerobic_srt = (aerobic_biomass_kg / total_was_kgd) if total_was_kgd > 0 else 0.0
+
 total_srt_check = (
-"Pass (Hybrid Biofilm Active)" if 4.0 <= total_system_srt <= 15.0
-else ("Failed: Low Suspended SRT (<4d)" if total_system_srt < 4.0 else "High Suspended SRT (>15d): Lower Suspended MLSS")
+    "Pass (Hybrid Biofilm Active)" if 4.0 <= total_system_srt <= 15.0
+    else ("Failed: Low Suspended SRT (<4d)" if total_system_srt < 4.0 else "High Suspended SRT (>15d): Lower Suspended MLSS")
 )
 aer_srt_check = (
-"Pass" if 3.0 <= aerobic_srt <= 12.0
-else ("Low Aerobic Suspended SRT (<3d)" if aerobic_srt < 3.0 else "High Aerobic Suspended SRT (>12d)")
+    "Pass" if 3.0 <= aerobic_srt <= 12.0
+    else ("Low Aerobic Suspended SRT (<3d)" if aerobic_srt < 3.0 else "High Aerobic Suspended SRT (>12d)")
 )
 
-MBBR Medium/Coarse-Bubble Grid Oxygen & Floor Mixing Check
-
+# MBBR Medium/Coarse-Bubble Grid Oxygen & Floor Mixing Check
 aor_kgd = max(
-0.0,
-(1.1 * bod_removed)
-+ (4.57 * ((nh3_oxidized * inflow) / 1000.0))
-- (2.86 * net_no3_mass_rem),
+    0.0,
+    (1.1 * bod_removed)
+    + (4.57 * ((nh3_oxidized * inflow) / 1000.0))
+    - (2.86 * net_no3_mass_rem),
 )
 alpha_factor = 0.45 if inf_mbas > 10.0 else 0.55
 sor_kgd = aor_kgd / alpha_factor
 mbbr_sote_airflow = sor_kgd / (24.0 * 0.28 * 0.16)
 mbbr_rolling_floor = (gov_mbbr_vol / 4.5) * 7.0
 mbbr_airflow = max(mbbr_sote_airflow, mbbr_rolling_floor)
+
 req_mbr_area = ((q_peak * 1000.0) / mbr_flux) * 1.15
 mbr_scouring_air = req_mbr_area * 0.25
+
 daily_was_vol = total_was_kgd / (mbr_mlss / 1000.0)
 asd_opt1_vol = daily_was_vol * 12.0
 asd_opt2_vol = (total_was_kgd / 20.0) * 15.0
 wet_sludge_cake = (total_was_kgd * 0.72) / 0.22
+
 target_cl2_dose = 3.0 if for_reuse == "Yes" else 2.0
 pure_cl2_kgd = (inflow * target_cl2_dose) / 1000.0
 naocl_12pct_lhr = ((pure_cl2_kgd / 0.12) / 1.20) / 24.0
 cct_vol = q_avg * 0.50
+
 target_defoamer_dose = 3.0 if inf_mbas > 10.0 else 0.0
 neat_defoamer_kgd = (inflow * target_defoamer_dose) / 1000.0
 neat_defoamer_lhr = neat_defoamer_kgd / 24.0
 defoamer_10pct_lhr = (neat_defoamer_kgd / 0.10) / 24.0
 defoamer_note = "Silicone-Free / Polyalkylene Glycol (PAG) or Fatty-Alcohol Defoamer Only"
 
-#==============================================================================
-#DISPLAY: EXECUTIVE RESULTS DASHBOARD
-#==============================================================================
+# ==============================================================================
+# DISPLAY: EXECUTIVE RESULTS DASHBOARD
+# ==============================================================================
 st.subheader("RESULTS — Executive Summary (Hybrid MBBR-MBR)")
-st.info(f"Technology Fit Check: {hybrid_verdict} | Min. Retention Screen Area: {retention_screen_area:.2f} sq.m (≤ 35 m/hr)")
+st.info(f"**Technology Fit Check:** {hybrid_verdict} | **Min. Retention Screen Area:** {retention_screen_area:.2f} sq.m (≤ 35 m/hr)")
+
 m1, m2, m3, m4 = st.columns(4)
 m1.metric("Governing MBBR Volume", f"{gov_mbbr_vol:,.2f} cu.m", f"HDPE Media ({int(media_choice)} SSA): {req_media_vol:,.2f} cu.m")
 m2.metric("Total Suspended SRT", f"{total_system_srt:.2f} days", f"Aerobic: {aerobic_srt:.2f} days ({total_srt_check})")
 m3.metric("Required MBR Membrane Area", f"{req_mbr_area:,.2f} sq.m", f"MBR MLSS: {mbr_mlss:,.2f} mg/L ({mbr_mlss_check})")
 m4.metric("Total Blower Airflow", f"{mbbr_airflow + mbr_scouring_air:,.2f} Nm³/hr", f"MBBR: {mbbr_airflow:.2f} | Scour: {mbr_scouring_air:.2f}")
-c_left, c_right = st.columns(2)
-with c_left:
-st.markdown("Tank Sizes, Media & Dosing System")
-results_left = [
-("EQT required volume", round(eqt_vol, 2), "cu.m"),
-("Governing Anoxic tank volume", round(gov_anoxic_vol, 2), "cu.m"),
-("Governing total MBBR volume", round(gov_mbbr_vol, 2), "cu.m"),
-(f"Required HDPE carrier media ({int(mbbr_fill*100)}% fill)", round(req_media_vol, 2), "cu.m"),
-("Min. MBBR media retention screen area", round(retention_screen_area, 2), "sq.m"),
-("MBR tank required volume", round(mbr_vol, 2), "cu.m"),
-("Aerobic sludge digester volume (option 1)", round(asd_opt1_vol, 2), "cu.m"),
-("Aerobic sludge digester volume (option 2)", round(asd_opt2_vol, 2), "cu.m"),
-("Chlorine contact/clean water tank (30 mins)", round(cct_vol, 2), "cu.m"),
-("50% liquid caustic dosing rate", round(naoh_50pct_lhr, 3), "L/hr"),
-("PAC dosing rate @ 10% batch solution", round(pac_10pct_lhr, 3), "L/hr"),
-("12% liquid NaOCl dosing rate", round(naocl_12pct_lhr, 4), "L/hr"),
-("Neat liquid defoamer rate (option 1)", round(neat_defoamer_lhr, 4), "L/hr"),
-("Defoamer Dosing Pump @ 10% Batch Solution (option 2)", round(defoamer_10pct_lhr, 3), "L/hr"),
-("External carbon dosing pump (option 1 - Molasses)", round(carbon_pump_opt1, 3), "L/hr"),
-("External carbon dosing pump (option 2 - Acetic Acid)", round(carbon_pump_opt2, 3), "L/hr"),
-]
-df_res_left = pd.DataFrame(results_left, columns=["Parameter", "Value", "Unit"])
-st.dataframe(df_res_left, use_container_width=True, hide_index=True)
-with c_right:
-   st.markdown("Process, Blowers & Sludge Balance")
-   results_right = [
-   ("MLR/RAS Recycle ratio", round(design_r, 2), f"ratio ({no3_check})"),
-   ("Resulting MBR tank MLSS", round(mbr_mlss, 2), f"mg/L ({mbr_mlss_check})"),
-   ("Total return flow (RAS and MLR)", round(q_return, 2), "cu.m/hr"),
-   ("Total biological through-flow", round(q_bio_through, 2), "cu.m/hr"),
-   ("Total system SRT (Suspended)", round(total_system_srt, 2), f"days ({total_srt_check})"),
-   ("Aerobic SRT (checking)", round(aerobic_srt, 2), f"days ({aer_srt_check})"),
-   ("Total suspended biomass inventory", round(total_biomass_kg, 2), "kg MLSS"),
-   ("Biological oxygen demand (AOR)", round(aor_kgd, 2), "kg O2/day"),
-   ("Standard oxygen transfer (SOR)", round(sor_kgd, 2), "kg O2/day"),
-   ("MBBR medium-bubble aeration airflow", round(mbbr_airflow, 2), "Normal cu.m/hr"),
-   ("Required MBR membrane area", round(req_mbr_area, 2), "sq.m"),
-   ("MBR coarse bubble scouring air", round(mbr_scouring_air, 2), "Normal cu.m/hr"),
-   ("Daily WAS pumping volume", round(daily_was_vol, 2), "cu.m/day"),
-   ("Dewatered wet sludge cake (22% DS)", round(wet_sludge_cake, 2), "kg/day"),
-]
-df_res_right = pd.DataFrame(results_right, columns=["Parameter", "Value", "Unit"])
-st.dataframe(df_res_right, use_container_width=True, hide_index=True)
 
-#==============================================================================
-#CIVIL TANK DIMENSIONS TABLE
-#==============================================================================
+c_left, c_right = st.columns(2)
+
+with c_left:
+    st.markdown("**Tank Sizes, Media & Dosing System**")
+    results_left = [
+        ("EQT required volume", round(eqt_vol, 2), "cu.m"),
+        ("Governing Anoxic tank volume", round(gov_anoxic_vol, 2), "cu.m"),
+        ("Governing total MBBR volume", round(gov_mbbr_vol, 2), "cu.m"),
+        (f"Required HDPE carrier media ({int(mbbr_fill*100)}% fill)", round(req_media_vol, 2), "cu.m"),
+        ("Min. MBBR media retention screen area", round(retention_screen_area, 2), "sq.m"),
+        ("MBR tank required volume", round(mbr_vol, 2), "cu.m"),
+        ("Aerobic sludge digester volume (option 1)", round(asd_opt1_vol, 2), "cu.m"),
+        ("Aerobic sludge digester volume (option 2)", round(asd_opt2_vol, 2), "cu.m"),
+        ("Chlorine contact/clean water tank (30 mins)", round(cct_vol, 2), "cu.m"),
+        ("50% liquid caustic dosing rate", round(naoh_50pct_lhr, 3), "L/hr"),
+        ("PAC dosing rate @ 10% batch solution", round(pac_10pct_lhr, 3), "L/hr"),
+        ("12% liquid NaOCl dosing rate", round(naocl_12pct_lhr, 4), "L/hr"),
+        ("Neat liquid defoamer rate (option 1)", round(neat_defoamer_lhr, 4), "L/hr"),
+        ("Defoamer Dosing Pump @ 10% Batch Solution (option 2)", round(defoamer_10pct_lhr, 3), "L/hr"),
+        ("External carbon dosing pump (option 1 - Molasses)", round(carbon_pump_opt1, 3), "L/hr"),
+        ("External carbon dosing pump (option 2 - Acetic Acid)", round(carbon_pump_opt2, 3), "L/hr"),
+    ]
+    df_res_left = pd.DataFrame(results_left, columns=["Parameter", "Value", "Unit"])
+    st.dataframe(df_res_left, use_container_width=True, hide_index=True)
+
+with c_right:
+    st.markdown("**Process, Blowers & Sludge Balance**")
+    results_right = [
+        ("MLR/RAS Recycle ratio", round(design_r, 2), f"ratio ({no3_check})"),
+        ("Resulting MBR tank MLSS", round(mbr_mlss, 2), f"mg/L ({mbr_mlss_check})"),
+        ("Total return flow (RAS and MLR)", round(q_return, 2), "cu.m/hr"),
+        ("Total biological through-flow", round(q_bio_through, 2), "cu.m/hr"),
+        ("Total system SRT (Suspended)", round(total_system_srt, 2), f"days ({total_srt_check})"),
+        ("Aerobic SRT (checking)", round(aerobic_srt, 2), f"days ({aer_srt_check})"),
+        ("Total suspended biomass inventory", round(total_biomass_kg, 2), "kg MLSS"),
+        ("Biological oxygen demand (AOR)", round(aor_kgd, 2), "kg O2/day"),
+        ("Standard oxygen transfer (SOR)", round(sor_kgd, 2), "kg O2/day"),
+        ("MBBR medium-bubble aeration airflow", round(mbbr_airflow, 2), "Normal cu.m/hr"),
+        ("Required MBR membrane area", round(req_mbr_area, 2), "sq.m"),
+        ("MBR coarse bubble scouring air", round(mbr_scouring_air, 2), "Normal cu.m/hr"),
+        ("Daily WAS pumping volume", round(daily_was_vol, 2), "cu.m/day"),
+        ("Dewatered wet sludge cake (22% DS)", round(wet_sludge_cake, 2), "kg/day"),
+    ]
+    df_res_right = pd.DataFrame(results_right, columns=["Parameter", "Value", "Unit"])
+    st.dataframe(df_res_right, use_container_width=True, hide_index=True)
+
+# ==============================================================================
+# CIVIL TANK DIMENSIONS TABLE
+# ==============================================================================
 st.subheader("Tank Dimensions (Civil Sizing)")
 tank_specs = [
-("Equalization tank (EQT)", eqt_vol, 1, 3.5, 1.5, 0.5),
-("Anoxic Tank", gov_anoxic_vol, 1, 4.0, 1.2, 0.5),
-("MBBR", gov_mbbr_vol, 1, 4.5, 2.0, 0.5),
-("MBR membrane tank", mbr_vol, 1, 3.5, 1.5, 0.5),
-("Aerobic sludge digester opt. 1", asd_opt1_vol, 1, 4.0, 1.5, 0.5),
-("Aerobic sludge digester opt. 2", asd_opt2_vol, 1, 4.0, 1.5, 0.5),
-("Chlorine contact/clean water tank", cct_vol, 1, 2.5, 4.0, 0.5),
+    ("Equalization tank (EQT)", eqt_vol, 1, 3.5, 1.5, 0.5),
+    ("Anoxic Tank", gov_anoxic_vol, 1, 4.0, 1.2, 0.5),
+    ("MBBR", gov_mbbr_vol, 1, 4.5, 2.0, 0.5),
+    ("MBR membrane tank", mbr_vol, 1, 3.5, 1.5, 0.5),
+    ("Aerobic sludge digester opt. 1", asd_opt1_vol, 1, 4.0, 1.5, 0.5),
+    ("Aerobic sludge digester opt. 2", asd_opt2_vol, 1, 4.0, 1.5, 0.5),
+    ("Chlorine contact/clean water tank", cct_vol, 1, 2.5, 4.0, 0.5),
 ]
 civil_rows = []
 for name, vol, trains, hw, lw, fb in tank_specs:
-w_exact = math.sqrt(((vol / trains) / hw) / lw)
-l_exact = w_exact * lw
-w_round = math.ceil(w_exact * 10.0) / 10.0
-l_round = math.ceil(l_exact * 10.0) / 10.0
-wall_ht = hw + fb
-prov_vol = trains * w_round * l_round * hw
-civil_rows.append([
-name, round(vol, 2), trains, hw, lw,
-round(w_exact, 2), round(l_exact, 2), w_round, l_round, fb, wall_ht, round(prov_vol, 2)
-])
+    w_exact = math.sqrt(((vol / trains) / hw) / lw)
+    l_exact = w_exact * lw
+    w_round = math.ceil(w_exact * 10.0) / 10.0
+    l_round = math.ceil(l_exact * 10.0) / 10.0
+    wall_ht = hw + fb
+    prov_vol = trains * w_round * l_round * hw
+    civil_rows.append([
+        name, round(vol, 2), trains, hw, lw,
+        round(w_exact, 2), round(l_exact, 2), w_round, l_round, fb, wall_ht, round(prov_vol, 2)
+    ])
+
 df_civil = pd.DataFrame(civil_rows, columns=[
-"Tank unit", "Required volume, cu.m", "Number of trains", "Water depth, m", "L:W ratio",
-"Exact width, m", "Exact length, m", "Rounded width, m", "Rounded length, m",
-"Freeboard, m", "Total wall height, m", "Provided volume, cu.m"
+    "Tank unit", "Required volume, cu.m", "Number of trains", "Water depth, m", "L:W ratio",
+    "Exact width, m", "Exact length, m", "Rounded width, m", "Rounded length, m",
+    "Freeboard, m", "Total wall height, m", "Provided volume, cu.m"
 ])
 st.dataframe(df_civil, use_container_width=True, hide_index=True)
 
-#==============================================================================
-#SUBMERSIBLE PUMP SCHEDULE (PUMP / GRAVITY TOGGLE + 1 COMMON STANDBY)
-#==============================================================================
+# ==============================================================================
+# SUBMERSIBLE PUMP SCHEDULE (PUMP / GRAVITY TOGGLE + 1 COMMON STANDBY)
+# ==============================================================================
 st.subheader("Submersible Pump Schedule")
+
 def duty_count(flow_m3hr):
-if flow_m3hr <= 200.0:
-return 1
-if flow_m3hr <= 400.0:
-return 2
-if flow_m3hr <= 800.0:
-return 3
-if flow_m3hr <= 1500.0:
-return 4
-if flow_m3hr <= 2000.0:
-return 5
-if flow_m3hr <= 3000.0:
-return 6
-return 7
+    if flow_m3hr <= 200.0:
+        return 1
+    if flow_m3hr <= 400.0:
+        return 2
+    if flow_m3hr <= 800.0:
+        return 3
+    if flow_m3hr <= 1500.0:
+        return 4
+    if flow_m3hr <= 2000.0:
+        return 5
+    if flow_m3hr <= 3000.0:
+        return 6
+    return 7
+
 pump_inputs = [
-("EQT to Anoxic tank", mode_eqt, q_peak, tdh_eqt),
-("Anoxic tank to MBBR", mode_anox, q_bio_through, tdh_anox),
-("MBBR to MBR", mode_mbbr, q_bio_through, tdh_mbbr),
-("MBR to CCT", mode_mbr, q_peak, tdh_mbr),
-("RAS/MLR return loop to Anoxic tank", mode_ras, q_return, tdh_ras),
-("WAS to ASD", mode_was, daily_was_vol / was_hrs, tdh_was),
+    ("EQT to Anoxic tank", mode_eqt, q_peak, tdh_eqt),
+    ("Anoxic tank to MBBR", mode_anox, q_bio_through, tdh_anox),
+    ("MBBR to MBR", mode_mbbr, q_bio_through, tdh_mbbr),
+    ("MBR to CCT", mode_mbr, q_peak, tdh_mbr),
+    ("RAS/MLR return loop to Anoxic tank", mode_ras, q_return, tdh_ras),
+    ("WAS to ASD", mode_was, daily_was_vol / was_hrs, tdh_was),
 ]
 pump_rows = []
 for svc, flow_type, tot_q, tdh in pump_inputs:
-if flow_type == "pump" and tot_q > 0.0:
-duty = duty_count(tot_q)
-standby = 1
-installed = duty + standby
-q_each = tot_q / duty
-ls_each = q_each / 3.6
-shaft_kw = ((q_each / 3600.0) * 9.81 * tdh) / 0.60
-motor_kw = max(0.75, math.ceil(shaft_kw * 1.20 * 10.0) / 10.0)
-note = f"{duty}duty+{standby}standby"
-else:
-tot_q = 0.0
-tdh = 0.0
-duty = 0
-standby = 0
-installed = 0
-q_each = 0.0
-ls_each = 0.0
-shaft_kw = 0.0
-motor_kw = 0.0
-note = "Gravity transfer"
-pump_rows.append([
-svc, flow_type, round(tot_q, 2), duty, standby, installed,
-round(q_each, 2), round(ls_each, 2), round(tdh, 1),
-round(shaft_kw, 2), round(motor_kw, 1), note
-])
+    if flow_type == "pump" and tot_q > 0.0:
+        duty = duty_count(tot_q)
+        standby = 1
+        installed = duty + standby
+        q_each = tot_q / duty
+        ls_each = q_each / 3.6
+        shaft_kw = ((q_each / 3600.0) * 9.81 * tdh) / 0.60
+        motor_kw = max(0.75, math.ceil(shaft_kw * 1.20 * 10.0) / 10.0)
+        note = f"{duty}duty+{standby}standby"
+    else:
+        tot_q = 0.0
+        tdh = 0.0
+        duty = 0
+        standby = 0
+        installed = 0
+        q_each = 0.0
+        ls_each = 0.0
+        shaft_kw = 0.0
+        motor_kw = 0.0
+        note = "Gravity transfer"
+    pump_rows.append([
+        svc, flow_type, round(tot_q, 2), duty, standby, installed,
+        round(q_each, 2), round(ls_each, 2), round(tdh, 1),
+        round(shaft_kw, 2), round(motor_kw, 1), note
+    ])
+
 df_pumps = pd.DataFrame(pump_rows, columns=[
-"Submersible pump service", "Type of flow", "Total design flow, cu.m/hr",
-"Duty pumps, QTY", "Standby pumps, QTY", "Total installed, QTY",
-"Flow per pump, cu.m/hr", "Flow per pump, L/S", "Estimated design TDH, m",
-"Hydraulic + shaft kW/pump", "Recommended motor, kW", "Arrangement notes"
+    "Submersible pump service", "Type of flow", "Total design flow, cu.m/hr",
+    "Duty pumps, QTY", "Standby pumps, QTY", "Total installed, QTY",
+    "Flow per pump, cu.m/hr", "Flow per pump, L/S", "Estimated design TDH, m",
+    "Hydraulic + shaft kW/pump", "Recommended motor, kW", "Arrangement notes"
 ])
 st.dataframe(df_pumps, use_container_width=True, hide_index=True)
 
-#==============================================================================
-#AIR BLOWER SCHEDULE (3-SYSTEM HEADER + 1 COMMON STANDBY, kPa)
-#==============================================================================
+# ==============================================================================
+# AIR BLOWER SCHEDULE (3-SYSTEM HEADER + 1 COMMON STANDBY, kPa)
+# ==============================================================================
 st.subheader("Air Blower Schedule")
+
 def blower_duty_count(airflow_nm3hr):
-if airflow_nm3hr <= 1500.0:
-return 1
-if airflow_nm3hr <= 3000.0:
-return 2
-if airflow_nm3hr <= 5000.0:
-return 3
-return 4
+    if airflow_nm3hr <= 1500.0:
+        return 1
+    if airflow_nm3hr <= 3000.0:
+        return 2
+    if airflow_nm3hr <= 5000.0:
+        return 3
+    return 4
+
 blower_inputs = [
-("MBBR medium/coarse bubble blower", mbbr_airflow, 4.5, 4.0),
-("MBR coarse scouring blower", mbr_scouring_air, 3.5, 4.0),
-("EQT+ASD coarse mixing blower", (eqt_vol + asd_opt1_vol) * 1.5, 4.0, 4.0),
+    ("MBBR medium/coarse bubble blower", mbbr_airflow, 4.5, 4.0),
+    ("MBR coarse scouring blower", mbr_scouring_air, 3.5, 4.0),
+    ("EQT+ASD coarse mixing blower", (eqt_vol + asd_opt1_vol) * 1.5, 4.0, 4.0),
 ]
 blower_rows = []
 for svc, tot_air, depth_m, loss_kpa in blower_inputs:
-duty = blower_duty_count(tot_air) if tot_air > 0.0 else 0
-standby = 1 if tot_air > 0.0 else 0
-installed = duty + standby
-air_each = tot_air / duty if duty > 0 else 0.0
-press_kpa = (depth_m * 9.81) + loss_kpa
-shaft_kw = ((air_each / 3600.0) * press_kpa) / 0.65
-motor_kw = math.ceil(shaft_kw * 1.20) if shaft_kw > 0.0 else 0
-blower_rows.append([
-svc, round(tot_air, 2), duty, standby, installed,
-round(air_each, 2), round(depth_m, 1), round(loss_kpa, 1),
-round(press_kpa, 3), round(shaft_kw, 2), motor_kw
-])
+    duty = blower_duty_count(tot_air) if tot_air > 0.0 else 0
+    standby = 1 if tot_air > 0.0 else 0
+    installed = duty + standby
+    air_each = tot_air / duty if duty > 0 else 0.0
+    press_kpa = (depth_m * 9.81) + loss_kpa
+    shaft_kw = ((air_each / 3600.0) * press_kpa) / 0.65
+    motor_kw = math.ceil(shaft_kw * 1.20) if shaft_kw > 0.0 else 0
+    blower_rows.append([
+        svc, round(tot_air, 2), duty, standby, installed,
+        round(air_each, 2), round(depth_m, 1), round(loss_kpa, 1),
+        round(press_kpa, 3), round(shaft_kw, 2), motor_kw
+    ])
+
 df_blowers = pd.DataFrame(blower_rows, columns=[
-"Blower system service", "Total design airflow (N cu.m/hr)",
-"Duty blowers (QTY)", "Standby blowers (QTY)", "Total installed (QTY)",
-"Airflow per blower (N cu.m/hr)", "Governing water depth (m)",
-"Diffuser + pipe loss (kPa)", "Discharge pressure (kPa)",
-"Shaft power/blower (kW)", "Recommended motor (kW)"
+    "Blower system service", "Total design airflow (N cu.m/hr)",
+    "Duty blowers (QTY)", "Standby blowers (QTY)", "Total installed (QTY)",
+    "Airflow per blower (N cu.m/hr)", "Governing water depth (m)",
+    "Diffuser + pipe loss (kPa)", "Discharge pressure (kPa)",
+    "Shaft power/blower (kW)", "Recommended motor (kW)"
 ])
 st.dataframe(df_blowers, use_container_width=True, hide_index=True)
 
-#==============================================================================
-#FULL STEP-BY-STEP CALCULATION SHEET & MULTI-TAB EXCEL EXPORT
-#==============================================================================
+# ==============================================================================
+# FULL STEP-BY-STEP CALCULATION SHEET & MULTI-TAB EXCEL EXPORT
+# ==============================================================================
 full_calc_rows = [
-("1.1 INFLUENT", "Average inflow", round(q_avg, 4), "cu.m/hr"),
-("1.1 INFLUENT", "Peak inflow", round(q_peak, 4), "cu.m/hr"),
-("2. POLLUTANT MASS LOAD", "BOD Daily mass load", round(load_bod, 4), "kg/day"),
-("2. POLLUTANT MASS LOAD", "COD Daily mass load", round(load_cod, 4), "kg/day"),
-("2. POLLUTANT MASS LOAD", "Ammonia (NH3-N) Daily mass load", round(load_nh3, 4), "kg/day"),
-("2. POLLUTANT MASS LOAD", "Nitrate (NO3-N) Daily mass load", round(load_no3, 4), "kg/day"),
-("2. POLLUTANT MASS LOAD", "Reactive Phosphate Daily mass load", round(load_po4, 4), "kg/day"),
-("2. POLLUTANT MASS LOAD", "TSS Daily mass load", round(load_tss, 4), "kg/day"),
-("2. POLLUTANT MASS LOAD", "Oil and grease Daily mass load", round(load_og, 4), "kg/day"),
-("2. POLLUTANT MASS LOAD", "Surfactants Daily mass load", round(load_mbas, 4), "kg/day"),
-("3. NET POLLUTANT REMOVED", "BOD removed", round(bod_removed, 4), "kg BOD/day"),
-("3. NET POLLUTANT REMOVED", "C:N ratio", round(cn_ratio, 4), cn_check),
-("3. NET POLLUTANT REMOVED", "COD:BOD ratio check", round(cod_bod_ratio, 4), cod_bod_check),
-("3.1 External carbon dosing", "Anoxic BOD needed", round(anoxic_bod_needed, 4), "kg/day"),
-("3.1 External carbon dosing", "Supplemental BOD dose required", round(supp_bod_req, 4), "kg BOD/day"),
-("3.1 External carbon dosing", "External carbon dosing pump Option 1 (Molasses)", round(carbon_pump_opt1, 4), "L/hr"),
-("3.1 External carbon dosing", "External carbon dosing pump Option 2 (80% Acetic Acid)", round(carbon_pump_opt2, 4), "L/hr"),
-("4. BIOLOGICAL KINETICS", "Volatile fraction (MLVSS/MLSS)", round(vol_frac, 4), "ratio"),
-("4. BIOLOGICAL KINETICS", "Design active biomass (MLVSS)", round(mlvss_kgm3, 4), "kg/cu.m"),
-("4. BIOLOGICAL KINETICS", "Observed sludge yield", round(y_obs, 6), "kg VSS/kg BOD"),
-("4. BIOLOGICAL KINETICS", "Biological VSS produced", round(bio_vss_kgd, 4), "kg VSS/day"),
-("4. BIOLOGICAL KINETICS", "Biological TSS produced", round(bio_tss_kgd, 4), "kg TSS/day"),
-("4. BIOLOGICAL KINETICS", "Specific nitrification rate (SNR)", round(snr, 6), "kg NH3-N/MLVSS.day"),
-("4. BIOLOGICAL KINETICS", "Volumetric nitrification rate", round(vol_snr, 6), "kg NH3-N/cu.m.day"),
-("4. BIOLOGICAL KINETICS", "Specific denitrification rate (SDNR)", round(sdnr, 6), "kg NO3-N/MLVSS.day"),
-("4. BIOLOGICAL KINETICS", "Volumetric denitrification rate", round(vol_sdnr, 6), "kg NO3-N/cu.m.day"),
-("NITROGEN & RECYCLE", "Nitrogen used for cell growth", round(n_cell_growth, 4), "mg/L"),
-("NITROGEN & RECYCLE", "Ammonia oxidized in MBBR", round(nh3_oxidized, 4), "mg/L"),
-("NITROGEN & RECYCLE", "Total nitrate produced (incl. influent NO3-N)", round(total_no3_prod, 4), "mg/L"),
-("NITROGEN & RECYCLE", "Minimum required recycle ratio", round(min_req_r, 4), "ratio"),
-("NITROGEN & RECYCLE", "Design recycle ratio", round(design_r, 2), "ratio"),
-("NITROGEN & RECYCLE", "Expected effluent nitrate", round(exp_eff_no3, 4), f"mg/L ({no3_check})"),
-("NITROGEN & RECYCLE", "Total return flow (RAS and MLR)", round(q_return, 4), "cu.m/hr"),
-("NITROGEN & RECYCLE", "Total biological through-flow", round(q_bio_through, 4), "cu.m/hr"),
-("NITROGEN & RECYCLE", "Resulting MBR tank MLSS", round(mbr_mlss, 2), f"mg/L ({mbr_mlss_check})"),
-("NITROGEN & RECYCLE", "Net nitrate denitrified", round(net_no3_denit, 4), "mg/L"),
-("TANK VOLUMES", "EQT required volume", round(eqt_vol, 4), "cu.m"),
-("TANK VOLUMES", "Net nitrate mass removed", round(net_no3_mass_rem, 4), "kg NO3-N/day"),
-("TANK VOLUMES", "Recycled DO load", round(recycled_do_load, 4), "kg NO3-N/day"),
-("TANK VOLUMES", "Anoxic tank - Kinetic volume", round(anoxic_kin_vol, 4), "cu.m"),
-("TANK VOLUMES", "Anoxic tank - Hydraulic minimum", round(anoxic_hyd_vol, 4), "cu.m"),
-("TANK VOLUMES", "Governing anoxic tank volume", round(gov_anoxic_vol, 4), "cu.m"),
-("MBBR DESIGN", "Media specific surface area (SSA)", round(media_choice, 1), "sq.m/cu.m"),
-("MBBR DESIGN", "Target carrier fill fraction", round(mbbr_fill, 2), "ratio"),
-("MBBR DESIGN", "Temp.-adjusted SALR - BOD", round(adj_salr_bod, 4), "g BOD/sq.m.day"),
-("MBBR DESIGN", "Temp.-adjusted SALR - Nitrification", round(adj_salr_nh3, 4), "g NH3-N/sq.m.day"),
-("MBBR DESIGN", "MBBR - BOD carrier area", round(mbbr_bod_area, 2), "sq.m"),
-("MBBR DESIGN", "MBBR - Nitrification carrier area", round(mbbr_nit_area, 2), "sq.m"),
-("MBBR DESIGN", "Governing total MBBR volume", round(gov_mbbr_vol, 4), "cu.m"),
-("MBBR DESIGN", "Required HDPE carrier media volume", round(req_media_vol, 4), "cu.m"),
-("MBBR DESIGN", "Min. MBBR media retention screen area", round(retention_screen_area, 4), "sq.m"),
-("MBR & SLUDGE", "MBR tank required volume", round(mbr_vol, 4), "cu.m"),
-("MBR & SLUDGE", "Total daily waste sludge", round(total_was_kgd, 4), "kg TSS/day"),
-("MBR & SLUDGE", "Total suspended biomass inventory", round(total_biomass_kg, 4), "kg MLSS"),
-("MBR & SLUDGE", "Total system SRT (Suspended)", round(total_system_srt, 4), f"days ({total_srt_check})"),
-("MBR & SLUDGE", "Aerobic SRT (checking)", round(aerobic_srt, 4), f"days ({aer_srt_check})"),
-("BLOWERS & MEMBRANES", "Biological oxygen demand (AOR)", round(aor_kgd, 4), "kg O2/day"),
-("BLOWERS & MEMBRANES", "Standard oxygen transfer (SOR)", round(sor_kgd, 4), "kg O2/day"),
-("BLOWERS & MEMBRANES", "MBBR aeration airflow (SOTE)", round(mbbr_sote_airflow, 4), "Normal cu.m/hr"),
-("BLOWERS & MEMBRANES", "Minimum carrier rolling floor check", round(mbbr_rolling_floor, 4), "Normal cu.m/hr"),
-("BLOWERS & MEMBRANES", "Governing MBBR aeration airflow", round(mbbr_airflow, 4), "Normal cu.m/hr"),
-("BLOWERS & MEMBRANES", "Required MBR membrane area", round(req_mbr_area, 4), "sq.m"),
-("BLOWERS & MEMBRANES", "MBR coarse bubble scouring air", round(mbr_scouring_air, 4), "Normal cu.m/hr"),
-("CHEMICALS & SLUDGE", "Net alkalinity dose needed", round(net_alk_needed, 4), "kg CaCO3/day"),
-("CHEMICALS & SLUDGE", "Caustic soda (NaOH 100% pure)", round(naoh_pure_kgd, 4), "kg/day"),
-("CHEMICALS & SLUDGE", "50% liquid caustic dosing rate", round(naoh_50pct_lhr, 4), "L/hr"),
-("CHEMICALS & SLUDGE", "PAC powder dose for phosphate removal", round(pac_powder_kgd, 4), "kg/day"),
-("CHEMICALS & SLUDGE", "PAC dosing rate @ 10% batch solution", round(pac_10pct_lhr, 4), "L/hr"),
-("CHEMICALS & SLUDGE", "Daily WAS pumping volume", round(daily_was_vol, 4), "cu.m/day"),
-("CHEMICALS & SLUDGE", "Aerobic sludge digester volume (option 1)", round(asd_opt1_vol, 4), "cu.m"),
-("CHEMICALS & SLUDGE", "Aerobic sludge digester volume (option 2)", round(asd_opt2_vol, 4), "cu.m"),
-("CHEMICALS & SLUDGE", "Dewatered wet sludge cake (22% DS)", round(wet_sludge_cake, 4), "kg/day"),
-("DISINFECTION & DEFOAMER", "Target chlorine (Cl2) dose", round(target_cl2_dose, 2), "mg/L"),
-("DISINFECTION & DEFOAMER", "Pure chlorine (Cl2) required", round(pure_cl2_kgd, 4), "kg Cl2/day"),
-("DISINFECTION & DEFOAMER", "12% liquid NaOCl dosing rate", round(naocl_12pct_lhr, 4), "L/hr"),
-("DISINFECTION & DEFOAMER", "Chlorine contact/clean water tank (30 mins)", round(cct_vol, 4), "cu.m"),
-("DISINFECTION & DEFOAMER", "Target defoamer dose", round(target_defoamer_dose, 2), f"mg/L ({defoamer_note})"),
-("DISINFECTION & DEFOAMER", "Neat defoamer required", round(neat_defoamer_kgd, 4), "kg/day"),
-("DISINFECTION & DEFOAMER", "Neat liquid defoamer rate", round(neat_defoamer_lhr, 4), "L/hr"),
-("DISINFECTION & DEFOAMER", "Defoamer Dosing Pump @ 10% Batch Solution", round(defoamer_10pct_lhr, 4), "L/hr"),
+    ("1.1 INFLUENT", "Average inflow", round(q_avg, 4), "cu.m/hr"),
+    ("1.1 INFLUENT", "Peak inflow", round(q_peak, 4), "cu.m/hr"),
+    ("2. POLLUTANT MASS LOAD", "BOD Daily mass load", round(load_bod, 4), "kg/day"),
+    ("2. POLLUTANT MASS LOAD", "COD Daily mass load", round(load_cod, 4), "kg/day"),
+    ("2. POLLUTANT MASS LOAD", "Ammonia (NH3-N) Daily mass load", round(load_nh3, 4), "kg/day"),
+    ("2. POLLUTANT MASS LOAD", "Nitrate (NO3-N) Daily mass load", round(load_no3, 4), "kg/day"),
+    ("2. POLLUTANT MASS LOAD", "Reactive Phosphate Daily mass load", round(load_po4, 4), "kg/day"),
+    ("2. POLLUTANT MASS LOAD", "TSS Daily mass load", round(load_tss, 4), "kg/day"),
+    ("2. POLLUTANT MASS LOAD", "Oil and grease Daily mass load", round(load_og, 4), "kg/day"),
+    ("2. POLLUTANT MASS LOAD", "Surfactants Daily mass load", round(load_mbas, 4), "kg/day"),
+    ("3. NET POLLUTANT REMOVED", "BOD removed", round(bod_removed, 4), "kg BOD/day"),
+    ("3. NET POLLUTANT REMOVED", "C:N ratio", round(cn_ratio, 4), cn_check),
+    ("3. NET POLLUTANT REMOVED", "COD:BOD ratio check", round(cod_bod_ratio, 4), cod_bod_check),
+    ("3.1 External carbon dosing", "Anoxic BOD needed", round(anoxic_bod_needed, 4), "kg/day"),
+    ("3.1 External carbon dosing", "Supplemental BOD dose required", round(supp_bod_req, 4), "kg BOD/day"),
+    ("3.1 External carbon dosing", "External carbon dosing pump Option 1 (Molasses)", round(carbon_pump_opt1, 4), "L/hr"),
+    ("3.1 External carbon dosing", "External carbon dosing pump Option 2 (80% Acetic Acid)", round(carbon_pump_opt2, 4), "L/hr"),
+    ("4. BIOLOGICAL KINETICS", "Volatile fraction (MLVSS/MLSS)", round(vol_frac, 4), "ratio"),
+    ("4. BIOLOGICAL KINETICS", "Design active biomass (MLVSS)", round(mlvss_kgm3, 4), "kg/cu.m"),
+    ("4. BIOLOGICAL KINETICS", "Observed sludge yield", round(y_obs, 6), "kg VSS/kg BOD"),
+    ("4. BIOLOGICAL KINETICS", "Biological VSS produced", round(bio_vss_kgd, 4), "kg VSS/day"),
+    ("4. BIOLOGICAL KINETICS", "Biological TSS produced", round(bio_tss_kgd, 4), "kg TSS/day"),
+    ("4. BIOLOGICAL KINETICS", "Specific nitrification rate (SNR)", round(snr, 6), "kg NH3-N/MLVSS.day"),
+    ("4. BIOLOGICAL KINETICS", "Volumetric nitrification rate", round(vol_snr, 6), "kg NH3-N/cu.m.day"),
+    ("4. BIOLOGICAL KINETICS", "Specific denitrification rate (SDNR)", round(sdnr, 6), "kg NO3-N/MLVSS.day"),
+    ("4. BIOLOGICAL KINETICS", "Volumetric denitrification rate", round(vol_sdnr, 6), "kg NO3-N/cu.m.day"),
+    ("NITROGEN & RECYCLE", "Nitrogen used for cell growth", round(n_cell_growth, 4), "mg/L"),
+    ("NITROGEN & RECYCLE", "Ammonia oxidized in MBBR", round(nh3_oxidized, 4), "mg/L"),
+    ("NITROGEN & RECYCLE", "Total nitrate produced (incl. influent NO3-N)", round(total_no3_prod, 4), "mg/L"),
+    ("NITROGEN & RECYCLE", "Minimum required recycle ratio", round(min_req_r, 4), "ratio"),
+    ("NITROGEN & RECYCLE", "Design recycle ratio", round(design_r, 2), "ratio"),
+    ("NITROGEN & RECYCLE", "Expected effluent nitrate", round(exp_eff_no3, 4), f"mg/L ({no3_check})"),
+    ("NITROGEN & RECYCLE", "Total return flow (RAS and MLR)", round(q_return, 4), "cu.m/hr"),
+    ("NITROGEN & RECYCLE", "Total biological through-flow", round(q_bio_through, 4), "cu.m/hr"),
+    ("NITROGEN & RECYCLE", "Resulting MBR tank MLSS", round(mbr_mlss, 2), f"mg/L ({mbr_mlss_check})"),
+    ("NITROGEN & RECYCLE", "Net nitrate denitrified", round(net_no3_denit, 4), "mg/L"),
+    ("TANK VOLUMES", "EQT required volume", round(eqt_vol, 4), "cu.m"),
+    ("TANK VOLUMES", "Net nitrate mass removed", round(net_no3_mass_rem, 4), "kg NO3-N/day"),
+    ("TANK VOLUMES", "Recycled DO load", round(recycled_do_load, 4), "kg NO3-N/day"),
+    ("TANK VOLUMES", "Anoxic tank - Kinetic volume", round(anoxic_kin_vol, 4), "cu.m"),
+    ("TANK VOLUMES", "Anoxic tank - Hydraulic minimum", round(anoxic_hyd_vol, 4), "cu.m"),
+    ("TANK VOLUMES", "Governing anoxic tank volume", round(gov_anoxic_vol, 4), "cu.m"),
+    ("MBBR DESIGN", "Media specific surface area (SSA)", round(media_choice, 1), "sq.m/cu.m"),
+    ("MBBR DESIGN", "Target carrier fill fraction", round(mbbr_fill, 2), "ratio"),
+    ("MBBR DESIGN", "Temp.-adjusted SALR - BOD", round(adj_salr_bod, 4), "g BOD/sq.m.day"),
+    ("MBBR DESIGN", "Temp.-adjusted SALR - Nitrification", round(adj_salr_nh3, 4), "g NH3-N/sq.m.day"),
+    ("MBBR DESIGN", "MBBR - BOD carrier area", round(mbbr_bod_area, 2), "sq.m"),
+    ("MBBR DESIGN", "MBBR - Nitrification carrier area", round(mbbr_nit_area, 2), "sq.m"),
+    ("MBBR DESIGN", "Governing total MBBR volume", round(gov_mbbr_vol, 4), "cu.m"),
+    ("MBBR DESIGN", "Required HDPE carrier media volume", round(req_media_vol, 4), "cu.m"),
+    ("MBBR DESIGN", "Min. MBBR media retention screen area", round(retention_screen_area, 4), "sq.m"),
+    ("MBR & SLUDGE", "MBR tank required volume", round(mbr_vol, 4), "cu.m"),
+    ("MBR & SLUDGE", "Total daily waste sludge", round(total_was_kgd, 4), "kg TSS/day"),
+    ("MBR & SLUDGE", "Total suspended biomass inventory", round(total_biomass_kg, 4), "kg MLSS"),
+    ("MBR & SLUDGE", "Total system SRT (Suspended)", round(total_system_srt, 4), f"days ({total_srt_check})"),
+    ("MBR & SLUDGE", "Aerobic SRT (checking)", round(aerobic_srt, 4), f"days ({aer_srt_check})"),
+    ("BLOWERS & MEMBRANES", "Biological oxygen demand (AOR)", round(aor_kgd, 4), "kg O2/day"),
+    ("BLOWERS & MEMBRANES", "Standard oxygen transfer (SOR)", round(sor_kgd, 4), "kg O2/day"),
+    ("BLOWERS & MEMBRANES", "MBBR aeration airflow (SOTE)", round(mbbr_sote_airflow, 4), "Normal cu.m/hr"),
+    ("BLOWERS & MEMBRANES", "Minimum carrier rolling floor check", round(mbbr_rolling_floor, 4), "Normal cu.m/hr"),
+    ("BLOWERS & MEMBRANES", "Governing MBBR aeration airflow", round(mbbr_airflow, 4), "Normal cu.m/hr"),
+    ("BLOWERS & MEMBRANES", "Required MBR membrane area", round(req_mbr_area, 4), "sq.m"),
+    ("BLOWERS & MEMBRANES", "MBR coarse bubble scouring air", round(mbr_scouring_air, 4), "Normal cu.m/hr"),
+    ("CHEMICALS & SLUDGE", "Net alkalinity dose needed", round(net_alk_needed, 4), "kg CaCO3/day"),
+    ("CHEMICALS & SLUDGE", "Caustic soda (NaOH 100% pure)", round(naoh_pure_kgd, 4), "kg/day"),
+    ("CHEMICALS & SLUDGE", "50% liquid caustic dosing rate", round(naoh_50pct_lhr, 4), "L/hr"),
+    ("CHEMICALS & SLUDGE", "PAC powder dose for phosphate removal", round(pac_powder_kgd, 4), "kg/day"),
+    ("CHEMICALS & SLUDGE", "PAC dosing rate @ 10% batch solution", round(pac_10pct_lhr, 4), "L/hr"),
+    ("CHEMICALS & SLUDGE", "Daily WAS pumping volume", round(daily_was_vol, 4), "cu.m/day"),
+    ("CHEMICALS & SLUDGE", "Aerobic sludge digester volume (option 1)", round(asd_opt1_vol, 4), "cu.m"),
+    ("CHEMICALS & SLUDGE", "Aerobic sludge digester volume (option 2)", round(asd_opt2_vol, 4), "cu.m"),
+    ("CHEMICALS & SLUDGE", "Dewatered wet sludge cake (22% DS)", round(wet_sludge_cake, 4), "kg/day"),
+    ("DISINFECTION & DEFOAMER", "Target chlorine (Cl2) dose", round(target_cl2_dose, 2), "mg/L"),
+    ("DISINFECTION & DEFOAMER", "Pure chlorine (Cl2) required", round(pure_cl2_kgd, 4), "kg Cl2/day"),
+    ("DISINFECTION & DEFOAMER", "12% liquid NaOCl dosing rate", round(naocl_12pct_lhr, 4), "L/hr"),
+    ("DISINFECTION & DEFOAMER", "Chlorine contact/clean water tank (30 mins)", round(cct_vol, 4), "cu.m"),pump_rows.append([
+        svc, flow_type, round(tot_q, 2), duty, standby, installed,
+    ("DISINFECTION & DEFOAMER", "Target defoamer dose", round(target_defoamer_dose, 2), f"mg/L ({defoamer_note})"),
+    ("DISINFECTION & DEFOAMER", "Neat defoamer required", round(neat_defoamer_kgd, 4), "kg/day"),
+    ("DISINFECTION & DEFOAMER", "Neat liquid defoamer rate", round(neat_defoamer_lhr, 4), "L/hr"),
+    ("DISINFECTION & DEFOAMER", "Defoamer Dosing Pump @ 10% Batch Solution", round(defoamer_10pct_lhr, 4), "L/hr"),
 ]
 df_full_calc = pd.DataFrame(full_calc_rows, columns=["Section", "Parameter", "Calculated Value", "Unit / Status"])
+
 with st.expander("View Full Step-by-Step Calculation Sheet (All Sections & Intermediate Values)", expanded=False):
-st.dataframe(df_full_calc, use_container_width=True, hide_index=True)
+    st.dataframe(df_full_calc, use_container_width=True, hide_index=True)
+
 buffer = io.BytesIO()
 with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
-df_res_left.to_excel(writer, sheet_name="Executive_Results", index=False, startrow=0, startcol=0)
-df_res_right.to_excel(writer, sheet_name="Executive_Results", index=False, startrow=0, startcol=4)
-df_civil.to_excel(writer, sheet_name="Civil_Dimensions", index=False)
-df_pumps.to_excel(writer, sheet_name="Submersible_Pumps", index=False)
-df_blowers.to_excel(writer, sheet_name="Air_Blowers", index=False)
-df_full_calc.to_excel(writer, sheet_name="Full_StepByStep_Calc", index=False)
+    df_res_left.to_excel(writer, sheet_name="Executive_Results", index=False, startrow=0, startcol=0)
+    df_res_right.to_excel(writer, sheet_name="Executive_Results", index=False, startrow=0, startcol=4)
+    df_civil.to_excel(writer, sheet_name="Civil_Dimensions", index=False)
+    df_pumps.to_excel(writer, sheet_name="Submersible_Pumps", index=False)
+    df_blowers.to_excel(writer, sheet_name="Air_Blowers", index=False)
+    df_full_calc.to_excel(writer, sheet_name="Full_StepByStep_Calc", index=False)
+
 st.download_button(
-label="Download Complete MBBR-MBR Calculation Workbook (.xlsx)",
-data=buffer.getvalue(),
-file_name=f"MBBR_MBR_Hybrid_Design_{int(inflow)}CMD.xlsx",
-mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    label="Download Complete MBBR-MBR Calculation Workbook (.xlsx)",
+    data=buffer.getvalue(),
+    file_name=f"MBBR_MBR_Hybrid_Design_{int(inflow)}CMD.xlsx",
+    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 )
