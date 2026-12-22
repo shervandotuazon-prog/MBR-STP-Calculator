@@ -226,6 +226,15 @@ defoamer_note = "Silicone-Free / Polyalkylene Glycol (PAG) or Fatty-Alcohol Defo
 # ==============================================================================
 # DISPLAY: EXECUTIVE RESULTS DASHBOARD
 # ==============================================================================
+st.markdown(
+    """
+    <style>
+    [data-testid="stMetricValue"] { font-size: 1.55rem !important; }
+    [data-testid="stMetricDelta"] { font-size: 0.78rem !important; }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 st.subheader("RESULTS — Executive Summary")
 
 m1, m2, m3, m4 = st.columns(4)
