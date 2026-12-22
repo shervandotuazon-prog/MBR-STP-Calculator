@@ -253,6 +253,15 @@ defoamer_note = "Silicone-Free / Polyalkylene Glycol (PAG) or Fatty-Alcohol Defo
 # ==============================================================================
 # DISPLAY: EXECUTIVE RESULTS DASHBOARD
 # ==============================================================================
+st.markdown(
+    """
+    <style>
+    [data-testid="stMetricValue"] { font-size: 1.55rem !important; }
+    [data-testid="stMetricDelta"] { font-size: 0.78rem !important; }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 st.subheader("RESULTS — Executive Summary (Hybrid MBBR-MBR)")
 st.info(
     f"**Technology Fit Check:** {hybrid_verdict} | **Min. Retention Screen Area:** {retention_screen_area:.2f} sq.m (≤ 35 m/hr) | "
@@ -260,8 +269,8 @@ st.info(
 )
 
 m1, m2, m3, m4 = st.columns(4)
-m1.metric("Governing MBBR Volume", f"{gov_mbbr_vol:,.2f} cu.m", f"Total HDPE Media ({int(media_choice)} SSA): {req_media_vol:,.2f} cu.m")
-m2.metric("Total Suspended SRT", f"{total_system_srt:.2f} days", f"Aerobic: {aerobic_srt:.2f} days ({total_srt_check})")
+m1.metric("Governing MBBR Volume", f"{gov_mbbr_vol:,.2f} cu.m", f"HDPE Media ({int(media_choice)}): {req_media_vol:,.2f} cu.m")
+m2.metric("Total Suspended SRT", f"{total_system_srt:.2f} days", f"Aerobic: {aerobic_srt:.2f}d | {total_srt_check}")
 m3.metric("Required MBR Membrane Area", f"{req_mbr_area:,.2f} sq.m", f"MBR MLSS: {mbr_mlss:,.2f} mg/L ({mbr_mlss_check})")
 m4.metric("Total Blower Airflow", f"{mbbr_airflow + mbr_scouring_air:,.2f} Nm³/hr", f"MBBR: {mbbr_airflow:.2f} | Scour: {mbr_scouring_air:.2f}")
 
