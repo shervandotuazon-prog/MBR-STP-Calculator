@@ -3,9 +3,8 @@ import io
 import pandas as pd
 import streamlit as st
 
-st.set_page_config(page_title="MBBR-MBR Hybrid STP Calculator", layout="wide")
 st.title("MBBR-MBR Hybrid Sewage Treatment Plant (STP) Calculator")
-st.caption("EQT → Anoxic → MBBR → MBR | Synced with Master MBBR-MBR Excel Workbook (Metcalf & Eddy Kinetics)")
+st.caption("EQT → Anoxic IFAS → MBBR → MBR | Synced with Master MBBR-MBR Excel Workbook (Metcalf & Eddy Kinetics)")
 
 # ==============================================================================
 # SIDEBAR: FILL-UP THE GREEN CELLS
@@ -80,6 +79,8 @@ media_choice = st.sidebar.selectbox(
     index=0,
 )
 mbbr_fill = st.sidebar.slider("MBBR Target Carrier Fill Fraction", min_value=0.30, max_value=0.67, value=0.50, step=0.05)
+anoxic_carriers = st.sidebar.selectbox("Anoxic IFAS (HDPE Carriers in Anoxic Tank)", ["Yes", "No"], index=0)
+anoxic_fill = st.sidebar.slider("Anoxic Target Carrier Fill Fraction", min_value=0.40, max_value=0.60, value=0.50, step=0.05) if anoxic_carriers == "Yes" else 0.0
 base_salr_bod = st.sidebar.number_input("Design SALR - BOD @ 28°C (g BOD/sq.m·d)", value=7.5, step=0.5)
 base_salr_nh3 = st.sidebar.number_input("Design SALR - Nitrification @ 28°C (g NH3-N/sq.m·d)", value=1.0, step=0.1)
 
@@ -164,7 +165,9 @@ carbon_pump_opt2 = (supp_bod_req / 0.85 / 1.07) / 24.0
 cn_check = "carbon dosing is required" if supp_bod_req > 0 else "no external carbon dosing needed"
 
 eqt_vol = q_peak * eqt_hrt
-anoxic_kin_vol = (net_no3_mass_rem + recycled_do_load) / vol_sdnr
+adj_salr_denit = (1.0 if supp_bod_req > 0 else 0.65) * (1.04 ** (temp_c - 28.0))
+anoxic_biofilm_rate = ((adj_salr_denit * media_choice * anoxic_fill) / 1000.0) if anoxic_carriers == "Yes" else 0.0
+anoxic_kin_vol = (net_no3_mass_rem + recycled_do_load) / (vol_sdnr + anoxic_biofilm_rate)
 anoxic_hyd_vol = q_avg * 2.0
 gov_anoxic_vol = max(anoxic_kin_vol, anoxic_hyd_vol)
 
@@ -174,8 +177,11 @@ adj_salr_nh3 = base_salr_nh3 * (1.072 ** (temp_c - 28.0))
 mbbr_bod_area = (bod_removed * 1000.0) / adj_salr_bod
 mbbr_nit_area = (nh3_oxidized * inflow) / adj_salr_nh3
 gov_mbbr_vol = (max(mbbr_bod_area, mbbr_nit_area) / media_choice) / mbbr_fill
-req_media_vol = gov_mbbr_vol * mbbr_fill
-retention_screen_area = q_bio_through / 35.0
+req_mbbr_media = gov_mbbr_vol * mbbr_fill
+req_anoxic_media = (gov_anoxic_vol * anoxic_fill) if anoxic_carriers == "Yes" else 0.0
+req_media_vol = req_mbbr_media + req_anoxic_media
+retention_screen_area = (q_bio_through / 35.0) * (2.0 if anoxic_carriers == "Yes" else 1.0)
+
 if inflow < 1000.0:
     hybrid_verdict = "Note: Pure MBR likely more economical (<1,000 CMD)"
 elif mbbr_nit_area > mbbr_bod_area:
@@ -248,14 +254,16 @@ defoamer_note = "Silicone-Free / Polyalkylene Glycol (PAG) or Fatty-Alcohol Defo
 # DISPLAY: EXECUTIVE RESULTS DASHBOARD
 # ==============================================================================
 st.subheader("RESULTS — Executive Summary (Hybrid MBBR-MBR)")
-st.info(f"**Technology Fit Check:** {hybrid_verdict} | **Min. Retention Screen Area:** {retention_screen_area:.2f} sq.m (≤ 35 m/hr)")
+st.info(
+    f"**Technology Fit Check:** {hybrid_verdict} | **Min. Retention Screen Area:** {retention_screen_area:.2f} sq.m (≤ 35 m/hr) | "
+    f"**MLR/RAS Recycle Ratio:** {design_r:.1f} ({q_return:,.2f} cu.m/hr)"
+)
 
-m1, m2, m3, m4, m5 = st.columns(5)
-m1.metric("Governing MBBR Volume", f"{gov_mbbr_vol:,.2f} cu.m", f"HDPE Media ({int(media_choice)} SSA): {req_media_vol:,.2f} cu.m")
-m2.metric("MLR/RAS Recycle Ratio", f"{design_r:.1f}", f"{exp_eff_no3:.2f} mg/L NO3 ({no3_check})")
-m3.metric("Total Suspended SRT", f"{total_system_srt:.2f} days", f"Aerobic: {aerobic_srt:.2f} days ({total_srt_check})")
-m4.metric("Required MBR Membrane Area", f"{req_mbr_area:,.2f} sq.m", f"MBR MLSS: {mbr_mlss:,.2f} mg/L ({mbr_mlss_check})")
-m5.metric("Total Blower Airflow", f"{mbbr_airflow + mbr_scouring_air:,.2f} Nm³/hr", f"MBBR: {mbbr_airflow:.2f} | Scour: {mbr_scouring_air:.2f}")
+m1, m2, m3, m4 = st.columns(4)
+m1.metric("Governing MBBR Volume", f"{gov_mbbr_vol:,.2f} cu.m", f"Total HDPE Media ({int(media_choice)} SSA): {req_media_vol:,.2f} cu.m")
+m2.metric("Total Suspended SRT", f"{total_system_srt:.2f} days", f"Aerobic: {aerobic_srt:.2f} days ({total_srt_check})")
+m3.metric("Required MBR Membrane Area", f"{req_mbr_area:,.2f} sq.m", f"MBR MLSS: {mbr_mlss:,.2f} mg/L ({mbr_mlss_check})")
+m4.metric("Total Blower Airflow", f"{mbbr_airflow + mbr_scouring_air:,.2f} Nm³/hr", f"MBBR: {mbbr_airflow:.2f} | Scour: {mbr_scouring_air:.2f}")
 
 c_left, c_right = st.columns(2)
 
@@ -263,9 +271,9 @@ with c_left:
     st.markdown("**Tank Sizes, Media & Dosing System**")
     results_left = [
         ("EQT required volume", round(eqt_vol, 2), "cu.m"),
-        ("Governing Anoxic tank volume", round(gov_anoxic_vol, 2), "cu.m"),
+        (f"Governing Anoxic tank volume ({'IFAS' if anoxic_carriers == 'Yes' else 'Suspended'})", round(gov_anoxic_vol, 2), "cu.m"),
         ("Governing total MBBR volume", round(gov_mbbr_vol, 2), "cu.m"),
-        (f"Required HDPE carrier media ({int(mbbr_fill*100)}% fill)", round(req_media_vol, 2), "cu.m"),
+        ("Required HDPE carrier media volume (Total)", round(req_media_vol, 2), "cu.m"),
         ("Min. MBBR media retention screen area", round(retention_screen_area, 2), "sq.m"),
         ("MBR tank required volume", round(mbr_vol, 2), "cu.m"),
         ("Aerobic sludge digester volume (option 1)", round(asd_opt1_vol, 2), "cu.m"),
@@ -302,8 +310,7 @@ with c_right:
     ]
     df_res_right = pd.DataFrame(results_right, columns=["Parameter", "Value", "Unit"])
     st.dataframe(df_res_right, use_container_width=True, hide_index=True)
-
-# ==============================================================================
+    # ==============================================================================
 # CIVIL TANK DIMENSIONS TABLE
 # ==============================================================================
 st.subheader("Tank Dimensions (Civil Sizing)")
@@ -484,19 +491,23 @@ full_calc_rows = [
     ("NITROGEN & RECYCLE", "Resulting MBR tank MLSS", round(mbr_mlss, 2), f"mg/L ({mbr_mlss_check})"),
     ("NITROGEN & RECYCLE", "Net nitrate denitrified", round(net_no3_denit, 4), "mg/L"),
     ("TANK VOLUMES", "EQT required volume", round(eqt_vol, 4), "cu.m"),
+    ("TANK VOLUMES", "Temp.-adjusted SALR - Denitrification", round(adj_salr_denit, 4), "g NO3-N/sq.m.day"),
     ("TANK VOLUMES", "Net nitrate mass removed", round(net_no3_mass_rem, 4), "kg NO3-N/day"),
     ("TANK VOLUMES", "Recycled DO load", round(recycled_do_load, 4), "kg NO3-N/day"),
     ("TANK VOLUMES", "Anoxic tank - Kinetic volume", round(anoxic_kin_vol, 4), "cu.m"),
     ("TANK VOLUMES", "Anoxic tank - Hydraulic minimum", round(anoxic_hyd_vol, 4), "cu.m"),
     ("TANK VOLUMES", "Governing anoxic tank volume", round(gov_anoxic_vol, 4), "cu.m"),
     ("MBBR DESIGN", "Media specific surface area (SSA)", round(media_choice, 1), "sq.m/cu.m"),
-    ("MBBR DESIGN", "Target carrier fill fraction", round(mbbr_fill, 2), "ratio"),
+    ("MBBR DESIGN", "Target carrier fill fraction (MBBR)", round(mbbr_fill, 2), "ratio"),
+    ("MBBR DESIGN", "Target carrier fill fraction (Anoxic IFAS)", round(anoxic_fill, 2), "ratio"),
     ("MBBR DESIGN", "Temp.-adjusted SALR - BOD", round(adj_salr_bod, 4), "g BOD/sq.m.day"),
     ("MBBR DESIGN", "Temp.-adjusted SALR - Nitrification", round(adj_salr_nh3, 4), "g NH3-N/sq.m.day"),
     ("MBBR DESIGN", "MBBR - BOD carrier area", round(mbbr_bod_area, 2), "sq.m"),
     ("MBBR DESIGN", "MBBR - Nitrification carrier area", round(mbbr_nit_area, 2), "sq.m"),
     ("MBBR DESIGN", "Governing total MBBR volume", round(gov_mbbr_vol, 4), "cu.m"),
-    ("MBBR DESIGN", "Required HDPE carrier media volume", round(req_media_vol, 4), "cu.m"),
+    ("MBBR DESIGN", "Required HDPE carrier media (MBBR)", round(req_mbbr_media, 4), "cu.m"),
+    ("MBBR DESIGN", "Required HDPE carrier media (Anoxic IFAS)", round(req_anoxic_media, 4), "cu.m"),
+    ("MBBR DESIGN", "Required HDPE carrier media (Total)", round(req_media_vol, 4), "cu.m"),
     ("MBBR DESIGN", "Min. MBBR media retention screen area", round(retention_screen_area, 4), "sq.m"),
     ("MBR & SLUDGE", "MBR tank required volume", round(mbr_vol, 4), "cu.m"),
     ("MBR & SLUDGE", "Total daily waste sludge", round(total_was_kgd, 4), "kg TSS/day"),
