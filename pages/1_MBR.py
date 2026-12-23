@@ -147,12 +147,12 @@ was_hrs = st.sidebar.number_input(
     max_value=24.0,
     step=0.5,
 )
-tdh_eqt = st.sidebar.number_input("EQT Lift Pump TDH (m)", value=float(preset.get("tdh_eqt", 10.0)), min_value=1.0, step=0.5)
-tdh_anox = st.sidebar.number_input("Anoxic to Aeration TDH (m, if pumped)", value=float(preset.get("tdh_anox", 4.0)), min_value=1.0, step=0.5)
-tdh_aer = st.sidebar.number_input("Aeration to MBR TDH (m, if pumped)", value=float(preset.get("tdh_aer", 4.0)), min_value=1.0, step=0.5)
-tdh_mbr = st.sidebar.number_input("MBR to CCT TDH (m, if pumped)", value=float(preset.get("tdh_mbr", 6.5)), min_value=1.0, step=0.5)
-tdh_ras = st.sidebar.number_input("RAS/MLR Return Pump TDH (m)", value=float(preset.get("tdh_ras", 10.0)), min_value=1.0, step=0.5)
-tdh_was = st.sidebar.number_input("WAS Pump TDH (m)", value=float(preset.get("tdh_was", 10.0)), min_value=1.0, step=0.5)
+tdh_eqt = st.sidebar.number_input("EQT Lift Pump TDH (m) [8.0–25.0]", value=min(25.0, max(8.0, float(preset.get("tdh_eqt", 10.0)))), min_value=8.0, max_value=25.0, step=0.5)
+tdh_anox = st.sidebar.number_input("Anoxic to Aeration TDH (m, if pumped) [3.0–20.0]", value=min(20.0, max(3.0, float(preset.get("tdh_anox", 4.0)))), min_value=3.0, max_value=20.0, step=0.5)
+tdh_aer = st.sidebar.number_input("Aeration to MBR TDH (m, if pumped) [3.0–20.0]", value=min(20.0, max(3.0, float(preset.get("tdh_aer", 4.0)))), min_value=3.0, max_value=20.0, step=0.5)
+tdh_mbr = st.sidebar.number_input("MBR to CCT TDH (m, if pumped) [3.0–20.0]", value=min(20.0, max(3.0, float(preset.get("tdh_mbr", 6.5)))), min_value=3.0, max_value=20.0, step=0.5)
+tdh_ras = st.sidebar.number_input("RAS/MLR Return Pump TDH (m) [8.0–25.0]", value=min(25.0, max(8.0, float(preset.get("tdh_ras", 10.0)))), min_value=8.0, max_value=25.0, step=0.5)
+tdh_was = st.sidebar.number_input("WAS Pump TDH (m) [8.0–25.0]", value=min(25.0, max(8.0, float(preset.get("tdh_was", 10.0)))), min_value=8.0, max_value=25.0, step=0.5)
 
 with st.sidebar.expander("Line Flow Mode (pump / gravity)", expanded=False):
     mode_eqt = st.selectbox("EQT to Anoxic tank", ["pump", "gravity"], index=0 if preset.get("mode_eqt", "pump") == "pump" else 1)
