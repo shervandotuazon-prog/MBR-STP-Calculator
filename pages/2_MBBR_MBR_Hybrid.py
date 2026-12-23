@@ -1,5 +1,6 @@
 import math
 import io
+import json
 import pandas as pd
 import streamlit as st
 
@@ -7,30 +8,40 @@ st.title("MBBR-MBR Hybrid Sewage Treatment Plant (STP) Calculator")
 st.caption("EQT → Anoxic IFAS → MBBR → MBR | Synced with Master MBBR-MBR Excel Workbook (Metcalf & Eddy Kinetics)")
 
 # ==============================================================================
-# SIDEBAR: FILL-UP THE GREEN CELLS
+# SIDEBAR: PROJECT SAVE AS / OPEN (.JSON)
+# ==============================================================================
+st.sidebar.header("Project File (Save As / Open)")
+uploaded_preset = st.sidebar.file_uploader("Open Saved Project (.json)", type=["json"])
+preset = json.load(uploaded_preset) if uploaded_preset is not None else {}
+
+proj_name = st.sidebar.text_input("Project Name", value=preset.get("proj_name", "ATI_MBBR_MBR_20MLD"))
+
+# ==============================================================================
+# SIDEBAR: FILL-UP THE GREEN CELLS (SYNCED WITH EXCEL DATA VALIDATION LIMITS)
 # ==============================================================================
 st.sidebar.header("1. Effluent Parameters (mg/L)")
-for_reuse = st.sidebar.selectbox("For reuse?", ["No", "Yes"], index=0)
+reuse_default = 1 if preset.get("for_reuse", "No") == "Yes" else 0
+for_reuse = st.sidebar.selectbox("For reuse?", ["No", "Yes"], index=reuse_default)
 
 with st.sidebar.expander("Client Effluent Limits (Column D)", expanded=False):
-    eff_bod = st.number_input("Effluent BOD Limit (mg/L)", value=30.0, step=1.0)
-    eff_cod = st.number_input("Effluent COD Limit (mg/L)", value=60.0, step=5.0)
-    eff_nh3 = st.number_input("Effluent Ammonia (NH3-N) Limit (mg/L)", value=3.0, step=0.5)
-    eff_no3 = st.number_input("Effluent Nitrate (NO3-N) Limit (mg/L)", value=20.0, step=0.5)
-    eff_po4 = st.number_input("Effluent Reactive Phosphate Limit (mg/L)", value=2.0, step=0.5)
-    eff_tss = st.number_input("Effluent TSS Limit (mg/L)", value=100.0, step=5.0)
-    eff_og = st.number_input("Effluent Oil and grease Limit (mg/L)", value=5.0, step=1.0)
-    eff_mbas = st.number_input("Effluent Surfactants Limit (mg/L)", value=3.0, step=1.0)
+    eff_bod = st.number_input("Effluent BOD Limit (mg/L)", value=float(preset.get("eff_bod", 30.0)), min_value=0.0, step=1.0)
+    eff_cod = st.number_input("Effluent COD Limit (mg/L)", value=float(preset.get("eff_cod", 60.0)), min_value=0.0, step=5.0)
+    eff_nh3 = st.number_input("Effluent Ammonia (NH3-N) Limit (mg/L)", value=float(preset.get("eff_nh3", 3.0)), min_value=0.0, step=0.5)
+    eff_no3 = st.number_input("Effluent Nitrate (NO3-N) Limit (mg/L)", value=float(preset.get("eff_no3", 20.0)), min_value=0.0, step=0.5)
+    eff_po4 = st.number_input("Effluent Reactive Phosphate Limit (mg/L)", value=float(preset.get("eff_po4", 2.0)), min_value=0.0, step=0.5)
+    eff_tss = st.number_input("Effluent TSS Limit (mg/L)", value=float(preset.get("eff_tss", 100.0)), min_value=0.0, step=5.0)
+    eff_og = st.number_input("Effluent Oil and grease Limit (mg/L)", value=float(preset.get("eff_og", 5.0)), min_value=0.0, step=1.0)
+    eff_mbas = st.number_input("Effluent Surfactants Limit (mg/L)", value=float(preset.get("eff_mbas", 3.0)), min_value=0.0, step=1.0)
 
 with st.sidebar.expander("Design Effluent Targets (Column E)", expanded=True):
-    tgt_bod = st.number_input("Design BOD target (mg/L)", value=27.0, step=1.0)
-    tgt_cod = st.number_input("Design COD target (mg/L)", value=54.0, step=5.0)
-    tgt_nh3 = st.number_input("Design Ammonia (NH3-N) target (mg/L)", value=3.0, step=0.5)
-    tgt_no3 = st.number_input("Design Nitrate (NO3-N) target (mg/L)", value=18.0, step=0.5)
-    tgt_po4 = st.number_input("Design Reactive Phosphate target (mg/L)", value=2.0, step=0.5)
-    tgt_tss = st.number_input("Design TSS target (mg/L)", value=90.0, step=1.0)
-    tgt_og = st.number_input("Design Oil and grease target (mg/L)", value=5.0, step=0.5)
-    tgt_mbas = st.number_input("Design Surfactants target (mg/L)", value=3.0, step=1.0)
+    tgt_bod = st.number_input("Design BOD target (mg/L)", value=float(preset.get("tgt_bod", 27.0)), min_value=0.0, step=1.0)
+    tgt_cod = st.number_input("Design COD target (mg/L)", value=float(preset.get("tgt_cod", 54.0)), min_value=0.0, step=5.0)
+    tgt_nh3 = st.number_input("Design Ammonia (NH3-N) target (mg/L)", value=float(preset.get("tgt_nh3", 3.0)), min_value=0.0, step=0.5)
+    tgt_no3 = st.number_input("Design Nitrate (NO3-N) target (mg/L)", value=float(preset.get("tgt_no3", 18.0)), min_value=0.0, step=0.5)
+    tgt_po4 = st.number_input("Design Reactive Phosphate target (mg/L)", value=float(preset.get("tgt_po4", 2.0)), min_value=0.0, step=0.5)
+    tgt_tss = st.number_input("Design TSS target (mg/L)", value=float(preset.get("tgt_tss", 90.0)), min_value=0.0, step=1.0)
+    tgt_og = st.number_input("Design Oil and grease target (mg/L)", value=float(preset.get("tgt_og", 5.0)), min_value=0.0, step=0.5)
+    tgt_mbas = st.number_input("Design Surfactants target (mg/L)", value=float(preset.get("tgt_mbas", 3.0)), min_value=0.0, step=1.0)
 
 limit_checks = [
     ("BOD", tgt_bod, eff_bod),
@@ -47,22 +58,51 @@ for label, tgt_val, eff_val in limit_checks:
         st.sidebar.warning(f"{label} target ({tgt_val:g} mg/L) exceeds client limit ({eff_val:g} mg/L).")
 
 st.sidebar.header("2. Influent Data")
-inflow = st.sidebar.number_input("Inflow (cu.m/day)", value=20000.0, step=100.0)
-op_hrs = st.sidebar.number_input("Production plant operation (hrs)", value=24.0, min_value=1.0, max_value=24.0, step=1.0)
-peak_adj = st.sidebar.number_input("Peakflow adjustment (decimal, e.g. 0.10)", value=0.10, step=0.05)
+inflow = st.sidebar.number_input(
+    "Inflow (cu.m/day)",
+    value=min(200000.0, max(10.0, float(preset.get("inflow", 20000.0)))),
+    min_value=10.0,
+    max_value=200000.0,
+    step=100.0,
+)
+op_hrs_default = 0 if float(preset.get("op_hrs", 24.0)) == 16.0 else 1
+op_hrs = float(st.sidebar.selectbox(
+    "Production plant operation (hrs/day)",
+    options=[16, 24],
+    index=op_hrs_default,
+))
+peak_adj = st.sidebar.number_input(
+    "Peakflow adjustment (decimal) [0.00–1.50]",
+    value=min(1.50, max(0.0, float(preset.get("peak_adj", 0.10)))),
+    min_value=0.0,
+    max_value=1.50,
+    step=0.05,
+)
 
-inf_bod = st.sidebar.number_input("Influent BOD (mg/L)", value=287.5, step=10.0)
-inf_cod = st.sidebar.number_input("Influent COD (mg/L)", value=220.0, step=10.0)
-inf_nh3 = st.sidebar.number_input("Influent Ammonia (NH3-N) / TKN (mg/L)", value=63.5, step=1.0)
-inf_no3 = st.sidebar.number_input("Influent Nitrate (NO3-N) (mg/L)", value=22.0, step=0.5)
-inf_po4 = st.sidebar.number_input("Influent Reactive Phosphate (mg/L)", value=17.0, step=1.0)
-inf_tss = st.sidebar.number_input("Influent TSS (mg/L)", value=100.0, step=10.0)
-inf_og = st.sidebar.number_input("Influent Oil and grease (mg/L)", value=57.5, step=5.0)
-inf_mbas = st.sidebar.number_input("Influent Surfactants (mg/L)", value=3.5, step=1.0)
+inf_bod = st.sidebar.number_input("Influent BOD (mg/L)", value=float(preset.get("inf_bod", 287.5)), min_value=0.0, max_value=10000.0, step=10.0)
+inf_cod = st.sidebar.number_input("Influent COD (mg/L)", value=float(preset.get("inf_cod", 220.0)), min_value=0.0, max_value=10000.0, step=10.0)
+inf_nh3 = st.sidebar.number_input("Influent Ammonia (NH3-N) / TKN (mg/L)", value=float(preset.get("inf_nh3", 63.5)), min_value=0.0, max_value=10000.0, step=1.0)
+inf_no3 = st.sidebar.number_input("Influent Nitrate (NO3-N) (mg/L)", value=float(preset.get("inf_no3", 22.0)), min_value=0.0, max_value=10000.0, step=0.5)
+inf_po4 = st.sidebar.number_input("Influent Reactive Phosphate (mg/L)", value=float(preset.get("inf_po4", 17.0)), min_value=0.0, max_value=10000.0, step=1.0)
+inf_tss = st.sidebar.number_input("Influent TSS (mg/L)", value=float(preset.get("inf_tss", 100.0)), min_value=0.0, max_value=10000.0, step=10.0)
+inf_og = st.sidebar.number_input("Influent Oil and grease (mg/L)", value=float(preset.get("inf_og", 57.5)), min_value=0.0, max_value=10000.0, step=5.0)
+inf_mbas = st.sidebar.number_input("Influent Surfactants (mg/L)", value=float(preset.get("inf_mbas", 3.5)), min_value=0.0, max_value=10000.0, step=1.0)
 
 st.sidebar.header("3. Biological & MBBR Design Criteria")
-temp_c = st.sidebar.number_input("Wastewater temperature (°C)", value=28.0, step=0.5)
-design_mlss = st.sidebar.number_input("Design suspended MLSS (MBR) (mg/L)", value=3500.0, step=250.0)
+temp_c = st.sidebar.number_input(
+    "Wastewater temperature (°C) [15.0–30.0]",
+    value=min(30.0, max(15.0, float(preset.get("temp_c", 28.0)))),
+    min_value=15.0,
+    max_value=30.0,
+    step=0.5,
+)
+design_mlss = st.sidebar.number_input(
+    "Design suspended MLSS (MBR) (mg/L) [2,500–4,500]",
+    value=min(4500.0, max(2500.0, float(preset.get("design_mlss", 3500.0)))),
+    min_value=2500.0,
+    max_value=4500.0,
+    step=250.0,
+)
 
 cn_preview = inf_bod / inf_nh3 if inf_nh3 > 0 else 0.0
 if inf_bod < 200.0 and cn_preview < 3.5:
@@ -72,41 +112,119 @@ elif inf_bod > 500.0:
 else:
     st.sidebar.success("Normal Strength: 3,500–4,500 mg/L Suspended MLSS Optimal.")
 
+media_default = 0 if float(preset.get("media_choice", 500.0)) == 500.0 else 1
 media_choice = st.sidebar.selectbox(
     "MBBR Carrier Media Type (SSA)",
     options=[500.0, 800.0],
     format_func=lambda x: f"{int(x)} sq.m/cu.m — {'K1/K3 Cylinder Media' if x == 500 else 'High-Surface Chip Media'}",
-    index=0,
+    index=media_default,
 )
-mbbr_fill = st.sidebar.slider("MBBR Target Carrier Fill Fraction", min_value=0.30, max_value=0.67, value=0.50, step=0.05)
-anoxic_carriers = st.sidebar.selectbox("Anoxic IFAS (HDPE Carriers in Anoxic Tank)", ["Yes", "No"], index=0)
-anoxic_fill = st.sidebar.slider("Anoxic Target Carrier Fill Fraction", min_value=0.40, max_value=0.60, value=0.50, step=0.05) if anoxic_carriers == "Yes" else 0.0
-base_salr_bod = st.sidebar.number_input("Design SALR - BOD @ 28°C (g BOD/sq.m·d)", value=7.5, step=0.5)
-base_salr_nh3 = st.sidebar.number_input("Design SALR - Nitrification @ 28°C (g NH3-N/sq.m·d)", value=1.0, step=0.1)
+mbbr_fill = st.sidebar.slider(
+    "MBBR Target Carrier Fill Fraction [0.30–0.67]",
+    min_value=0.30,
+    max_value=0.67,
+    value=min(0.67, max(0.30, float(preset.get("mbbr_fill", 0.50)))),
+    step=0.05,
+)
+anox_ifas_default = 0 if preset.get("anoxic_carriers", "Yes") == "Yes" else 1
+anoxic_carriers = st.sidebar.selectbox("Anoxic IFAS (HDPE Carriers in Anoxic Tank)", ["Yes", "No"], index=anox_ifas_default)
+anoxic_fill = (
+    st.sidebar.slider(
+        "Anoxic Target Carrier Fill Fraction [0.40–0.60]",
+        min_value=0.40,
+        max_value=0.60,
+        value=min(0.60, max(0.40, float(preset.get("anoxic_fill", 0.50)))),
+        step=0.05,
+    )
+    if anoxic_carriers == "Yes"
+    else 0.0
+)
+base_salr_bod = st.sidebar.number_input("Design SALR - BOD @ 28°C (g BOD/sq.m·d)", value=float(preset.get("base_salr_bod", 7.5)), min_value=1.0, step=0.5)
+base_salr_nh3 = st.sidebar.number_input("Design SALR - Nitrification @ 28°C (g NH3-N/sq.m·d)", value=float(preset.get("base_salr_nh3", 1.0)), min_value=0.2, step=0.1)
 
-st.sidebar.header("4. Others & Pump Inputs")
-eqt_hrt = st.sidebar.number_input("EQT Hydraulic retention time (hrs)", value=4.0, step=0.5)
-mbr_flux = st.sidebar.number_input("MBR design flux input (LMH)", value=19.0, step=1.0)
-inf_alk = st.sidebar.number_input("Influent alkalinity input (mg/L CaCO3)", value=100.0, step=10.0)
-recycled_do = st.sidebar.number_input("Recycled DO concentration (mg/L)", value=3.0, step=0.5)
-was_hrs = st.sidebar.number_input("WAS pumping window (hrs/day)", value=2.0, min_value=0.5, max_value=24.0, step=0.5)
-tdh_eqt = st.sidebar.number_input("EQT Lift Pump TDH (m)", value=10.0, step=0.5)
-tdh_anox = st.sidebar.number_input("Anoxic to MBBR TDH (m, if pumped)", value=4.0, step=0.5)
-tdh_mbbr = st.sidebar.number_input("MBBR to MBR TDH (m, if pumped)", value=4.0, step=0.5)
-tdh_mbr = st.sidebar.number_input("MBR to CCT TDH (m, if pumped)", value=6.5, step=0.5)
-tdh_ras = st.sidebar.number_input("RAS/MLR Return Pump TDH (m)", value=10.0, step=0.5)
-tdh_was = st.sidebar.number_input("WAS Pump TDH (m)", value=10.0, step=0.5)
+st.sidebar.header("4. Others")
+eqt_hrt = st.sidebar.number_input(
+    "EQT Hydraulic retention time (hrs) [1.5–8.0]",
+    value=min(8.0, max(1.5, float(preset.get("eqt_hrt", 4.0)))),
+    min_value=1.5,
+    max_value=8.0,
+    step=0.5,
+)
+mbr_flux = st.sidebar.number_input(
+    "MBR design flux input (LMH) [12.0–25.0]",
+    value=min(25.0, max(12.0, float(preset.get("mbr_flux", 19.0)))),
+    min_value=12.0,
+    max_value=25.0,
+    step=1.0,
+)
+inf_alk = st.sidebar.number_input(
+    "Influent alkalinity input (mg/L CaCO3) [0–500]",
+    value=min(500.0, max(0.0, float(preset.get("inf_alk", 100.0)))),
+    min_value=0.0,
+    max_value=500.0,
+    step=10.0,
+)
+recycled_do = st.sidebar.number_input(
+    "Recycled DO concentration (mg/L) [0.5–6.0]",
+    value=min(6.0, max(0.5, float(preset.get("recycled_do", 3.0)))),
+    min_value=0.5,
+    max_value=6.0,
+    step=0.5,
+)
+was_hrs = st.sidebar.number_input(
+    "WAS pumping window (hrs/day) [0.5–24.0]",
+    value=min(24.0, max(0.5, float(preset.get("was_hrs", 2.0)))),
+    min_value=0.5,
+    max_value=24.0,
+    step=0.5,
+)
 
-with st.sidebar.expander("Line Flow Mode (pump / gravity)", expanded=False):
-    mode_eqt = st.selectbox("EQT to Anoxic tank", ["pump", "gravity"], index=0)
-    mode_anox = st.selectbox("Anoxic tank to MBBR", ["gravity", "pump"], index=0)
-    mode_mbbr = st.selectbox("MBBR to MBR", ["gravity", "pump"], index=0)
-    mode_mbr = st.selectbox("MBR to CCT", ["gravity", "pump"], index=0)
-    mode_ras = st.selectbox("RAS/MLR return loop to Anoxic tank", ["pump", "gravity"], index=0)
-    mode_was = st.selectbox("WAS to ASD", ["pump", "gravity"], index=0)
+with st.sidebar.expander("Pump TDH (10m Default) & Flow Mode", expanded=False):
+    tdh_eqt = st.number_input("EQT Lift Pump TDH (m) [8.0–25.0]", value=min(25.0, max(8.0, float(preset.get("tdh_eqt", 10.0)))), min_value=8.0, max_value=25.0, step=0.5)
+    tdh_anox = st.number_input("Anoxic to MBBR TDH (m, if pumped) [3.0–20.0]", value=min(20.0, max(3.0, float(preset.get("tdh_anox", 4.0)))), min_value=3.0, max_value=20.0, step=0.5)
+    tdh_mbbr = st.number_input("MBBR to MBR TDH (m, if pumped) [3.0–20.0]", value=min(20.0, max(3.0, float(preset.get("tdh_mbbr", 4.0)))), min_value=3.0, max_value=20.0, step=0.5)
+    tdh_mbr = st.number_input("MBR to CCT TDH (m, if pumped) [3.0–20.0]", value=min(20.0, max(3.0, float(preset.get("tdh_mbr", 6.5)))), min_value=3.0, max_value=20.0, step=0.5)
+    tdh_ras = st.number_input("RAS/MLR Return Pump TDH (m) [8.0–25.0]", value=min(25.0, max(8.0, float(preset.get("tdh_ras", 10.0)))), min_value=8.0, max_value=25.0, step=0.5)
+    tdh_was = st.number_input("WAS Pump TDH (m) [8.0–25.0]", value=min(25.0, max(8.0, float(preset.get("tdh_was", 10.0)))), min_value=8.0, max_value=25.0, step=0.5)
+    mode_eqt = st.selectbox("EQT to Anoxic tank", ["pump", "gravity"], index=0 if preset.get("mode_eqt", "pump") == "pump" else 1)
+    mode_anox = st.selectbox("Anoxic tank to MBBR", ["gravity", "pump"], index=0 if preset.get("mode_anox", "gravity") == "gravity" else 1)
+    mode_mbbr = st.selectbox("MBBR to MBR", ["gravity", "pump"], index=0 if preset.get("mode_mbbr", "gravity") == "gravity" else 1)
+    mode_mbr = st.selectbox("MBR to CCT", ["gravity", "pump"], index=0 if preset.get("mode_mbr", "gravity") == "gravity" else 1)
+    mode_ras = st.selectbox("RAS/MLR return loop to Anoxic tank", ["pump", "gravity"], index=0 if preset.get("mode_ras", "pump") == "pump" else 1)
+    mode_was = st.selectbox("WAS to ASD", ["pump", "gravity"], index=0 if preset.get("mode_was", "pump") == "pump" else 1)
+
+# Save As (.json) button in sidebar
+current_preset = {
+    "proj_name": proj_name,
+    "for_reuse": for_reuse,
+    "eff_bod": eff_bod, "eff_cod": eff_cod, "eff_nh3": eff_nh3, "eff_no3": eff_no3,
+    "eff_po4": eff_po4, "eff_tss": eff_tss, "eff_og": eff_og, "eff_mbas": eff_mbas,
+    "tgt_bod": tgt_bod, "tgt_cod": tgt_cod, "tgt_nh3": tgt_nh3, "tgt_no3": tgt_no3,
+    "tgt_po4": tgt_po4, "tgt_tss": tgt_tss, "tgt_og": tgt_og, "tgt_mbas": tgt_mbas,
+    "inflow": inflow, "op_hrs": op_hrs, "peak_adj": peak_adj,
+    "inf_bod": inf_bod, "inf_cod": inf_cod, "inf_nh3": inf_nh3, "inf_no3": inf_no3,
+    "inf_po4": inf_po4, "inf_tss": inf_tss, "inf_og": inf_og, "inf_mbas": inf_mbas,
+    "temp_c": temp_c, "design_mlss": design_mlss,
+    "media_choice": media_choice, "mbbr_fill": mbbr_fill,
+    "anoxic_carriers": anoxic_carriers, "anoxic_fill": anoxic_fill,
+    "base_salr_bod": base_salr_bod, "base_salr_nh3": base_salr_nh3,
+    "eqt_hrt": eqt_hrt, "mbr_flux": mbr_flux, "inf_alk": inf_alk,
+    "recycled_do": recycled_do, "was_hrs": was_hrs,
+    "tdh_eqt": tdh_eqt, "tdh_anox": tdh_anox, "tdh_mbbr": tdh_mbbr,
+    "tdh_mbr": tdh_mbr, "tdh_ras": tdh_ras, "tdh_was": tdh_was,
+    "mode_eqt": mode_eqt, "mode_anox": mode_anox, "mode_mbbr": mode_mbbr,
+    "mode_mbr": mode_mbr, "mode_ras": mode_ras, "mode_was": mode_was,
+}
+safe_proj_filename = "".join(c if c.isalnum() or c in ("_", "-") else "_" for c in proj_name.strip()) or "MBBR_MBR_Project"
+st.sidebar.download_button(
+    label="Save As Project Preset (.json)",
+    data=json.dumps(current_preset, indent=2),
+    file_name=f"{safe_proj_filename}.json",
+    mime="application/json",
+)
 
 # ==============================================================================
-# CALCULATION ENGINE
+# CALCULATION ENGINE (0.80-BUFFERED TRUE IFAS HYBRID KINETICS)
 # ==============================================================================
 q_avg = inflow / op_hrs
 q_peak = q_avg * (1.0 + peak_adj)
@@ -166,17 +284,25 @@ cn_check = "carbon dosing is required" if supp_bod_req > 0 else "no external car
 
 eqt_vol = q_peak * eqt_hrt
 adj_salr_denit = (1.0 if supp_bod_req > 0 else 0.65) * (1.04 ** (temp_c - 28.0))
-anoxic_biofilm_rate = ((adj_salr_denit * media_choice * anoxic_fill) / 1000.0) if anoxic_carriers == "Yes" else 0.0
-anoxic_kin_vol = (net_no3_mass_rem + recycled_do_load) / (vol_sdnr + anoxic_biofilm_rate)
+if anoxic_carriers == "Yes":
+    anoxic_biofilm_rate = (adj_salr_denit * media_choice * anoxic_fill) / 1000.0
+    anoxic_kin_vol = (net_no3_mass_rem + recycled_do_load) / (anoxic_biofilm_rate + (0.80 * vol_sdnr))
+else:
+    anoxic_biofilm_rate = 0.0
+    anoxic_kin_vol = (net_no3_mass_rem + recycled_do_load) / vol_sdnr
 anoxic_hyd_vol = q_avg * 2.0
 gov_anoxic_vol = max(anoxic_kin_vol, anoxic_hyd_vol)
 
-# MBBR Reactor Sizing (Metcalf & Eddy SALR & Carrier Fill)
+# MBBR / IFAS Reactor Sizing (Biofilm SALR + 0.80-Buffered Suspended MLSS)
 adj_salr_bod = base_salr_bod * (1.04 ** (temp_c - 28.0))
 adj_salr_nh3 = base_salr_nh3 * (1.072 ** (temp_c - 28.0))
 mbbr_bod_area = (bod_removed * 1000.0) / adj_salr_bod
 mbbr_nit_area = (nh3_oxidized * inflow) / adj_salr_nh3
-gov_mbbr_vol = (max(mbbr_bod_area, mbbr_nit_area) / media_choice) / mbbr_fill
+
+mbbr_bod_vol = (bod_removed * 1000.0) / ((adj_salr_bod * media_choice * mbbr_fill) + (0.80 * 1.20 * mlvss_kgm3 * 1000.0))
+mbbr_nit_vol = (nh3_oxidized * inflow) / ((adj_salr_nh3 * media_choice * mbbr_fill) + (0.80 * vol_snr * 1000.0))
+gov_mbbr_vol = max(mbbr_bod_vol, mbbr_nit_vol)
+
 req_mbbr_media = gov_mbbr_vol * mbbr_fill
 req_anoxic_media = (gov_anoxic_vol * anoxic_fill) if anoxic_carriers == "Yes" else 0.0
 req_media_vol = req_mbbr_media + req_anoxic_media
@@ -217,7 +343,6 @@ aer_srt_check = (
     "Pass" if 3.0 <= aerobic_srt <= 12.0
     else ("Low Aerobic Suspended SRT (<3d)" if aerobic_srt < 3.0 else "High Aerobic Suspended SRT (>12d)")
 )
-
 # MBBR Medium/Coarse-Bubble Grid Oxygen & Floor Mixing Check
 aor_kgd = max(
     0.0,
@@ -262,7 +387,8 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
-st.subheader("RESULTS — Executive Summary (Hybrid MBBR-MBR)")
+
+st.subheader(f"RESULTS — Executive Summary ({proj_name})")
 st.info(
     f"**Technology Fit Check:** {hybrid_verdict} | **Min. Retention Screen Area:** {retention_screen_area:.2f} sq.m (≤ 35 m/hr) | "
     f"**MLR/RAS Recycle Ratio:** {design_r:.1f} ({q_return:,.2f} cu.m/hr)"
@@ -319,7 +445,8 @@ with c_right:
     ]
     df_res_right = pd.DataFrame(results_right, columns=["Parameter", "Value", "Unit"])
     st.dataframe(df_res_right, use_container_width=True, hide_index=True)
-    # ==============================================================================
+
+# ==============================================================================
 # CIVIL TANK DIMENSIONS TABLE
 # ==============================================================================
 st.subheader("Tank Dimensions (Civil Sizing)")
@@ -351,7 +478,6 @@ df_civil = pd.DataFrame(civil_rows, columns=[
     "Freeboard, m", "Total wall height, m", "Provided volume, cu.m"
 ])
 st.dataframe(df_civil, use_container_width=True, hide_index=True)
-
 # ==============================================================================
 # SUBMERSIBLE PUMP SCHEDULE (PUMP / GRAVITY TOGGLE + 1 COMMON STANDBY)
 # ==============================================================================
@@ -458,11 +584,11 @@ df_blowers = pd.DataFrame(blower_rows, columns=[
     "Shaft power/blower (kW)", "Recommended motor (kW)"
 ])
 st.dataframe(df_blowers, use_container_width=True, hide_index=True)
-
 # ==============================================================================
 # FULL STEP-BY-STEP CALCULATION SHEET & MULTI-TAB EXCEL EXPORT
 # ==============================================================================
 full_calc_rows = [
+    ("PROJECT INFO", "Project Name", proj_name, "identifier"),
     ("1.1 INFLUENT", "Average inflow", round(q_avg, 4), "cu.m/hr"),
     ("1.1 INFLUENT", "Peak inflow", round(q_peak, 4), "cu.m/hr"),
     ("2. POLLUTANT MASS LOAD", "BOD Daily mass load", round(load_bod, 4), "kg/day"),
@@ -563,8 +689,8 @@ with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
     df_full_calc.to_excel(writer, sheet_name="Full_StepByStep_Calc", index=False)
 
 st.download_button(
-    label="Download Complete MBBR-MBR Calculation Workbook (.xlsx)",
+    label=f"Download {proj_name} MBBR-MBR Workbook (.xlsx)",
     data=buffer.getvalue(),
-    file_name=f"MBBR_MBR_Hybrid_Design_{int(inflow)}CMD.xlsx",
+    file_name=f"{safe_proj_filename}_MBBR_MBR_{int(inflow)}CMD.xlsx",
     mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 )
