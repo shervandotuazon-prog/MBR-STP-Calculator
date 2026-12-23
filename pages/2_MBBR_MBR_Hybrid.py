@@ -181,14 +181,14 @@ was_hrs = st.sidebar.number_input(
 
 with st.sidebar.expander("Pump TDH (10m Default) & Flow Mode", expanded=False):
     tdh_eqt = st.number_input("EQT Lift Pump TDH (m) [8.0–25.0]", value=min(25.0, max(8.0, float(preset.get("tdh_eqt", 10.0)))), min_value=8.0, max_value=25.0, step=0.5)
-    tdh_anox = st.number_input("Anoxic to MBBR TDH (m, if pumped) [3.0–20.0]", value=min(20.0, max(3.0, float(preset.get("tdh_anox", 4.0)))), min_value=3.0, max_value=20.0, step=0.5)
-    tdh_mbbr = st.number_input("MBBR to MBR TDH (m, if pumped) [3.0–20.0]", value=min(20.0, max(3.0, float(preset.get("tdh_mbbr", 4.0)))), min_value=3.0, max_value=20.0, step=0.5)
+    tdh_anox = st.number_input("Anoxic to Aeration TDH (m, if pumped) [3.0–20.0]", value=min(20.0, max(3.0, float(preset.get("tdh_anox", 4.0)))), min_value=3.0, max_value=20.0, step=0.5)
+    tdh_aer = st.number_input("Aeration to MBR TDH (m, if pumped) [3.0–20.0]", value=min(20.0, max(3.0, float(preset.get("tdh_aer", 4.0)))), min_value=3.0, max_value=20.0, step=0.5)
     tdh_mbr = st.number_input("MBR to CCT TDH (m, if pumped) [3.0–20.0]", value=min(20.0, max(3.0, float(preset.get("tdh_mbr", 6.5)))), min_value=3.0, max_value=20.0, step=0.5)
     tdh_ras = st.number_input("RAS/MLR Return Pump TDH (m) [8.0–25.0]", value=min(25.0, max(8.0, float(preset.get("tdh_ras", 10.0)))), min_value=8.0, max_value=25.0, step=0.5)
     tdh_was = st.number_input("WAS Pump TDH (m) [8.0–25.0]", value=min(25.0, max(8.0, float(preset.get("tdh_was", 10.0)))), min_value=8.0, max_value=25.0, step=0.5)
     mode_eqt = st.selectbox("EQT to Anoxic tank", ["pump", "gravity"], index=0 if preset.get("mode_eqt", "pump") == "pump" else 1)
-    mode_anox = st.selectbox("Anoxic tank to MBBR", ["gravity", "pump"], index=0 if preset.get("mode_anox", "gravity") == "gravity" else 1)
-    mode_mbbr = st.selectbox("MBBR to MBR", ["gravity", "pump"], index=0 if preset.get("mode_mbbr", "gravity") == "gravity" else 1)
+    mode_anox = st.selectbox("Anoxic tank to Aeration tank", ["gravity", "pump"], index=0 if preset.get("mode_anox", "gravity") == "gravity" else 1)
+    mode_aer = st.selectbox("Aeration tank to MBR", ["gravity", "pump"], index=0 if preset.get("mode_aer", "gravity") == "gravity" else 1)
     mode_mbr = st.selectbox("MBR to CCT", ["gravity", "pump"], index=0 if preset.get("mode_mbr", "gravity") == "gravity" else 1)
     mode_ras = st.selectbox("RAS/MLR return loop to Anoxic tank", ["pump", "gravity"], index=0 if preset.get("mode_ras", "pump") == "pump" else 1)
     mode_was = st.selectbox("WAS to ASD", ["pump", "gravity"], index=0 if preset.get("mode_was", "pump") == "pump" else 1)
